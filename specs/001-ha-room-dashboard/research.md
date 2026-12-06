@@ -45,7 +45,7 @@ Sources are the Home Assistant developer documentation (authentication API and W
 
 ## R6. Does the browser reach HA from a different port without changing HA?
 
-- **Decision**: haexhub is served at its own port; the browser talks to HA directly at `<hostname>:8123` over WebSocket. The REST API is not used (WebSocket covers everything in R3 to R5), so no CORS entry in HA's configuration is needed.
+- **Decision**: haexhub is served at its own port; the browser talks to HA directly at `<hostname>:8123` over WebSocket. The REST API (`/api/...`) is not used (WebSocket covers everything in R3 to R5), so no CORS entry in HA's configuration is needed.
 - **Rationale**: FR-014 and FR-015: HA stays unchanged and haexhub has its own address. A WebSocket handshake is not restricted by CORS, and the token endpoint of R1 is what the library calls cross-origin. The documentation says nothing about an `Origin` check for the WebSocket.
 - **Verify**: Quickstart check Q2 covers both the token endpoint and the WebSocket from the haexhub origin. If either is refused, the fallback is a reverse proxy in the haexhub container that forwards `/auth` and `/api/websocket` to HA, so the browser sees one origin. That fallback is not part of this plan unless Q2 fails.
 - **HA address**: default is the page's protocol and hostname with port 8123, overridden by `config.json` (see [contracts/runtime-config.md](contracts/runtime-config.md)).

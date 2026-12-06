@@ -20,7 +20,7 @@ Expected: both services run; `http://localhost:8123` shows HA's onboarding on a 
 
 ## S2. Sign in and see rooms (story 1, SC-001)
 
-1. Create two areas and put a light, a switch and a sensor into each; leave one sensor without an area. Mark one entity hidden and give one device the Diagnostic category.
+1. Create two areas and put a light, a switch and a sensor into each; leave one sensor without an area. Mark one entity hidden and give one entity the Diagnostic entity category.
 2. Open `http://localhost:8124` and use the sign-in button. HA's login page appears; after the login you are back in the dashboard.
 
 Expected: two room cards with their entities, a "No room" card with the sensor, the hidden and diagnostic entities absent. Turning on "Show all entities" shows them; turning it off hides them again (FR-021, FR-022).
@@ -54,7 +54,7 @@ These are the points the HA documentation does not settle (research R1, R3, R4, 
 | -- | ----- | --- | ------ |
 | Q1 | The client works on a fresh HA | S1 and S2 | open |
 | Q2 | From the haexhub origin, `/auth/token` and `/api/websocket` of HA are accepted (CORS and `Origin`) | S2 with the browser's network tab | open |
-| Q3 | As a non-administrator HA user, `config/area_registry/list`, `config/device_registry/list`, `config/entity_registry/list_for_display` and `subscribe_events` for the three `*_registry_updated` events succeed, and the field names match [data-model.md](data-model.md) | Sign in with a user without administrator rights; compare the messages | open |
+| Q3 | As a non-administrator HA user, `config/area_registry/list`, `config/device_registry/list`, `config/entity_registry/list_for_display` and `subscribe_events` for the three `*_registry_updated` events succeed, and the field names match [data-model.md](data-model.md), including that the entity category (Diagnostic) is carried by the entity's registry entry | Sign in with a user without administrator rights; compare the messages | open |
 
 ## Automated tests
 
