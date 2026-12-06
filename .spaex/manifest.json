@@ -11,6 +11,7 @@
         "com.github.haexmas.atoms.harness-governance",
         "com.github.haexmas.atoms.nix-devshell-base",
         "com.github.haexmas.atoms.nix-nodejs",
+        "com.github.haexmas.atoms.nix-playwright",
         "com.github.haexmas.atoms.plan-reuse",
         "com.github.haexmas.atoms.ponytail",
         "com.github.haexmas.atoms.repo-safety",
