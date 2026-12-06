@@ -24,7 +24,7 @@ haexhub is a standalone web frontend that shows a Home Assistant home by room, u
 
 **Performance Goals**: Spec SC-001 (200 entities in 3 s), SC-002 (state change in 2 s), SC-003 (confirmed state in 2 s)
 
-**Constraints**: Home Assistant unchanged (FR-014); no REST API use; browser reaches HA directly (research R6); 360 px wide screens (SC-008); source files at most 500 lines
+**Constraints**: Home Assistant unchanged (FR-014); no calls to the REST API (`/api/...`; sign-in uses only the `/auth` endpoints of Home Assistant); browser reaches HA directly (research R6); 360 px wide screens (SC-008); source files at most 500 lines
 
 **Scale/Scope**: One home, one to a few users, up to several hundred entities; one dashboard page, one sign-in screen
 
@@ -59,7 +59,7 @@ Sources are given with repository, full commit SHA and path (constitution: no lo
 | Delivery `compose.yaml` and Dockerfile | See "Extended": the result is new, the templates are copied. | repository root and `docker/` |
 
 **Notes for the tasks**
-- Order: collapsible and alert in haex-ui first (a new commit there, then a new pinned reference in haexhub), then the haexhub components that use them.
+- Order: collapsible and alert in haex-ui first (a new commit there, then a new pinned reference in haexhub), then the haexhub components that use them. While the haex-ui pull request is open, haexhub may pin a commit of its branch (it is on the remote); the merge commit replaces it before the haexhub pull request is merged.
 - The HA compose of the Ansible role uses `network_mode: host`, so the HA port is on the host; haexhub's port is separate and the browser reaches HA directly (research R6, R8).
 - haex-vault pins haex-ui at `b46f67d86ade1c9c3fbe639609e7f6b3d8dcec5b`; this plan pins `390d6bb5245c257c684b0e1418ca4128deb2b34b` and raises it when the new components land in haex-ui.
 
@@ -107,7 +107,7 @@ Layouts of haexhub (structure in this repository, not building blocks): `Dashboa
 | Changes are authored in a repository-local worktree (general-coding) | Pass. Worktree `haexhub-wt-room-dashboard`. |
 | Conventional Commits; no squash merge | Pass. Applies to every commit of the tasks. |
 | No agent self-reference in commits or files (general-coding) | Pass. No commit message, file or comment refers to an agent. |
-| No secrets, no local absolute paths in git (repo-safety) | Pass. Cross-repo references use repository, full SHA and path. The Home Assistant image tag and the haex-ui commit are pinned; tokens live only in the browser. |
+| No secrets, no local absolute paths in git (repo-safety) | Pass. Cross-repo references use repository, full SHA and path. The haex-ui commit is pinned, the Home Assistant image tag is pinned in task T008; tokens live only in the browser. |
 | Cross-repo references pin immutable revisions (harness-governance) | Pass. haextension, haex-space and ansible are pinned by full SHA (checked: each commit is on a remote branch). |
 | Plan checked against the constitution; spec before plan (harness-governance) | Pass. This section. |
 | UI built from `DESIGN.md` and shared building blocks (ui-design) | Pass. Missing blocks are created in haex-ui first. The tasks put them before the pages. `DESIGN.md` is updated in the same change. |

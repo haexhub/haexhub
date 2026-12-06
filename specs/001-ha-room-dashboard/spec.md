@@ -41,7 +41,7 @@ I open haexhub in the browser, sign in with my existing HA account and immediate
 **Acceptance Scenarios**:
 
 1. **Given** HA is running and contains rooms with entities, **When** I sign in, **Then** I see each room as its own section with the entities that belong to it, each with name and current state.
-2. **Given** the dashboard is open, **When** the state of an entity changes in HA, **Then** the dashboard shows the new state within a few seconds, without me reloading the page.
+2. **Given** the dashboard is open, **When** the state of an entity changes in HA, **Then** the dashboard shows the new state within 2 seconds (SC-002), without me reloading the page.
 3. **Given** an entity is not assigned to any room, **When** the dashboard loads, **Then** it appears in its own "No room" section and is not lost.
 4. **Given** I am not signed in, **When** I open haexhub, **Then** I am taken to the sign-in and see no states of my home.
 5. **Given** I was signed in, **When** I open the page again later, **Then** I am back in the dashboard without signing in again, as long as my session in HA is valid.
@@ -94,7 +94,7 @@ I start a single Docker setup on my computer or server, and afterwards HA runs w
 - **State "unavailable" or "unknown":** The entity is shown with that state and not hidden. Its control is disabled.
 - **Entity kind that haexhub does not know yet:** It is shown as a plain display with name and state, not left out.
 - **Room or entity is renamed, moved or deleted in HA while the dashboard is open:** The dashboard follows the change without reloading.
-- **Very many entities (several hundred):** The dashboard stays usable. Rooms can be collapsed and expanded individually or reached directly.
+- **Very many entities (several hundred):** The dashboard stays usable. Rooms can be collapsed and expanded individually.
 - **Small screen (phone):** The dashboard stays readable and operable.
 - **Simultaneous operation from two places:** If HA shows a different state than the one I triggered, the state from HA applies.
 

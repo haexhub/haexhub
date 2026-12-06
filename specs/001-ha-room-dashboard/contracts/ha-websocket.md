@@ -1,6 +1,6 @@
 # Contract: Home Assistant interfaces used by haexhub
 
-haexhub only consumes interfaces that Home Assistant provides. It adds none and changes none (spec FR-014). Everything goes over the WebSocket API; the REST API is not used (research R6).
+haexhub only consumes interfaces that Home Assistant provides. It adds none and changes none (spec FR-014). Everything goes over the WebSocket API; the REST API (`/api/...`) is not used; the only HTTP calls are the `/auth` endpoints of the sign-in (research R6).
 
 | Purpose | Interface | Direction | Notes |
 | ------- | --------- | --------- | ----- |
