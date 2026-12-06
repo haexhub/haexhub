@@ -1,50 +1,54 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# haexhub Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Home Assistant Stays Unchanged
+haexhub MUST NOT modify Home Assistant: no patch of its code, no custom component installed into
+it, no change to its configuration that haexhub needs in order to work. haexhub MUST talk to Home
+Assistant only through the interfaces Home Assistant officially provides, and MUST NOT require a
+replacement backend for Home Assistant data. A feature that cannot be built within these limits is
+not built until the constitution is amended.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Rationale: Home Assistant is the backend the operator keeps. Staying within its public interfaces
+keeps upgrades of Home Assistant independent of haexhub.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Standalone Web Frontend
+haexhub MUST run as a web frontend on its own, with Home Assistant as its only required peer.
+Starting, using and testing haexhub MUST NOT require haex-vault or any other haex application.
+Other haex interfaces (such as an app inside haex-vault) are separate products with their own
+specs; haexhub MUST NOT be built as an embedded part of one.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Rationale: haexhub is delivered next to Home Assistant and must work wherever Home Assistant works.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Shared Building Blocks Live in haex-ui
+The interface MUST be built from haex-ui and the project's `DESIGN.md`. A UI building block that
+another haex interface would also need MUST be created once in haex-ui and used from there; it MUST
+NOT be written inside haexhub. A change to a shared building block MUST land in haex-ui, with its
+`DESIGN.md` entry, before a haexhub page uses it.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Rationale: One building block, one place. The haex interfaces look alike and nothing is developed
+twice.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Tests Come First (NON-NEGOTIABLE)
+For every change in behaviour, the test that checks it MUST be written before the code it checks,
+and MUST be seen to fail first. A change is complete only when its tests pass. Tests MUST NOT use a
+real network; the Home Assistant connection is replaced at one explicit boundary. A test that
+cannot fail for a real regression does not count.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Rationale: The dashboard shows live state from a system we do not control. Tests against a faked
+boundary are the only repeatable proof that it behaves.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- This constitution is amended only by a pull request that a person reviews and merges. An
+  amendment MUST state which principle it changes and why.
+- Versioning follows semantic versioning: MAJOR for removing or redefining a principle, MINOR for
+  adding a principle or materially widening one, PATCH for wording that changes no meaning.
+- Every plan MUST check itself against these principles, and every review MUST verify compliance.
+  A conflict is resolved by changing the plan or by amending this constitution, never by a silent
+  exception.
+- This constitution is separate from, and independent of, the spaex constitution in
+  `.spaex/constitution.md`. Neither is copied into the other, and a rule of one does not amend the
+  other.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07
