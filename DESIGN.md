@@ -1,0 +1,132 @@
+# DESIGN.md: how haexhub looks and behaves
+
+<!--
+  Written by /speckit-design-init. Rules for this document:
+  - It names tokens, components and layouts. It repeats no value: a colour,
+    a length or a duration lives in the code and is referred to by its name,
+    so this document cannot drift from the code.
+  - Every component and layout carries the path where it lives.
+  - Delete a section that does not apply and say so in one line, so a reader
+    knows it was decided and not forgotten.
+-->
+
+**Extends**: `DESIGN.md` of `@haex-space/ui` (haex-ui). Repository `https://github.com/haex-space/haextension`, commit `390d6bb5245c257c684b0e1418ca4128deb2b34b`, path `packages/haex-ui/DESIGN.md`.
+
+This document holds only what haexhub adds or does differently. Colour roles, typography, the spacing and radius steps,
+depth, the compact mode below the `md` breakpoint and the rules for a missing building block are those of haex-ui and
+are not repeated here. Paths of haex-ui components are relative to the package `@haex-space/ui`.
+
+haexhub has no interface code yet. Every haexhub-specific component below is decided but not built; its path is
+`[OPEN]` until `/speckit-plan` fixes the package layout.
+
+## 1. Character
+
+A calm control surface for a home: it shows what is on, what is off and what cannot be reached, and lets a finger
+change it in one touch. haexhub is a standalone web interface next to Home Assistant, built on haex-ui; it carries no
+colour of its own, so it looks like the other haex interfaces. Colour means state: `primary` marks something that is on or active,
+neutral means off, and `warning` is reserved for a lost connection to Home Assistant.
+
+## 2. Colour and tokens
+
+**Values live in**: `assets/css/theme.css` of `@haex-space/ui`. haexhub declares no colour, spacing or radius of its own.
+
+| Token / role | Use in haexhub |
+| ------------ | -------------- |
+| `primary` | An entity that is on or active (a lit tile, a switched-on switch). Also the focus ring. It is not used for decoration. |
+| `muted`, `muted-foreground` | An entity that is off; secondary text such as the room's entity count or a tile's state text. |
+| `card`, `border` | The room card and the entity tile on it. |
+| `warning` | The connection banner (section 6). Never for an entity state. |
+| `destructive` | A failed action's toast (section 6). Not for an entity state; "off" is not an error. |
+
+An entity that is `unavailable` or `unknown` is shown with `muted-foreground` and a disabled control. It does not use
+`warning` or `destructive`: a device that cannot be reached is a fact about that device, not an alarm. A literal
+colour or a palette class is never allowed (rule of haex-ui).
+
+## 3. Typography
+
+Those of haex-ui. A room's title is the heading step of its card; a tile's name is `font-medium`, its state text is
+`text-muted-foreground`.
+
+## 4. Components
+
+**Shared components live in**: `components/shadcn` and `components/ui` of `@haex-space/ui` for what exists there;
+the haexhub-specific ones in a package that `/speckit-plan` names (`[OPEN]`). A building block that another haex
+interface (such as a later haex-vault app) would also need is created once in haex-ui, not inside haexhub (spec FR-019).
+`[OPEN: do EntityTile, RoomCard and ConnectionBanner count as such blocks and go to haex-ui, or do they stay in haexhub?]`
+
+| Component | Use it for | Variants | States and behaviour | Path |
+| --------- | ---------- | -------- | -------------------- | ---- |
+| `ShadcnCard` | The room card | default | Header holds the room name and the collapse control. | `components/shadcn/card/index.vue` |
+| `ShadcnSwitch` | Switching a light or a switch on and off | default | On is `primary`. Disabled when the entity is read-only, `unavailable`, `unknown` or the connection is lost. | `components/shadcn/switch/index.vue` |
+| `ShadcnBadge` | The state text of a read-only entity (sensor value, `unavailable`) | default, secondary | Neutral; never carries a status colour. | `components/shadcn/badge/index.vue` |
+| `ShadcnSkeleton` | Loading the first snapshot | default | Shown in place of room cards until the first complete state arrives. | `components/shadcn/skeleton/Skeleton.vue` |
+| `ShadcnSonner` (Toaster) | The error of an action (section 6) | default | One toast per failed action, with the reason from Home Assistant. | `components/shadcn/sonner/Toaster.vue` |
+| `ShadcnButton` | Every action that is not a switch (retry, expand all) | default, secondary, outline, ghost | Rules of haex-ui; one main action per view. | `components/shadcn/button/Button.vue` |
+| `EntityTile` | One entity: name, state, and the control if it is operable | operable, read-only, unavailable | Operable: the whole tile toggles and shows `primary` when on. Read-only: no control. Unavailable or unknown: muted, control disabled. Any kind not yet known renders as read-only name plus state (spec FR-011). | `[OPEN]` |
+| `RoomCard` | One room (or the derived "No room" section) with its tiles | room, no-room | Collapsible, expanded by default. The header shows the entity count. A room without entities is not shown. | `[OPEN]` |
+| `ConnectionBanner` | The loss of the connection to Home Assistant | none | Section 6. | `[OPEN]` |
+
+Raw elements that must not appear outside the shared components: `<button>`, `<input>`, `<select>`, `<textarea>`,
+because the haex-ui components above and in its `DESIGN.md` exist.
+
+**Missing building blocks, to be added first, then used** (not built locally in a page):
+- A collapsible region for `RoomCard`. haex-ui has no Collapsible or Accordion. `[OPEN: add it to haex-ui, or build it in the haexhub package from the existing primitives]`.
+- A banner / alert. haex-ui has only `alert-dialog`, which is modal. `[OPEN: add a non-modal alert to haex-ui for ConnectionBanner, or keep ConnectionBanner in the haexhub package]`.
+
+**A missing building block is added to the shared components and to this table
+first, then used.** It is not built locally in a page.
+
+## 5. Layouts
+
+| Layout | Use it for | Regions | Path |
+| ------ | ---------- | ------- | ---- |
+| `DashboardView` | The room dashboard of haexhub | banner (top, only when the connection is lost), toolbar (the "Show all entities" `ShadcnSwitch`, off on open), content (a grid of `RoomCard`) | `[OPEN]` |
+| Standalone shell | haexhub's page frame: sign-in and the frame around `DashboardView` | header (holds the link to the Home Assistant interface, spec FR-017), content | `[OPEN]` |
+
+`DashboardView` has no header, sidebar or frame of its own; the standalone shell adds them. This layout belongs to
+haexhub only. A later haex-vault app is a separate interface with its own layouts, documented where that interface
+lives; it shares haex-ui, not these layouts.
+
+Room cards sit in a grid that becomes one column on a narrow screen (spec SC-008: usable at 360 px width without sideways
+scrolling). The number of columns follows the width through the breakpoints of haex-ui, not through a width set in
+haexhub. Spacing and radius use the steps of haex-ui.
+
+A page uses one of these layouts and defines no outer structure of its own.
+
+## 6. Interaction and feedback
+
+- **Success**: the changed state. After an action the tile shows the state that Home Assistant confirms, not the state the
+  user asked for (spec FR-010). There is no success toast.
+- **Error of an action**: a toast (`ShadcnSonner`) with the reason Home Assistant gave. The tile keeps showing the real
+  state. The user retries by using the control again; there is no inline error and no retry button.
+- **Connection lost**: `ConnectionBanner` at the top of `DashboardView`, in `warning`, as long as the connection is
+  down. All shown states are dimmed and all controls are disabled, because the states may be out of date (spec
+  FR-012). When the connection returns the banner disappears and the states and controls return by themselves (spec
+  FR-013); the user does nothing.
+- **Wrong input**: only the sign-in form has input. The field shows the error from Home Assistant, in `destructive`,
+  under the field, after the attempt.
+- **Loading and empty**: `ShadcnSkeleton` room cards until the first complete state arrives. When Home Assistant has no
+  rooms and no entities, one line of text says so; there is no empty room card.
+- **Destructive action**: none in v1. haexhub removes nothing from Home Assistant.
+- **Keyboard and focus**: every tile's control can be reached and operated with the keyboard; the collapse control of a
+  room card too. The focus ring is `primary` (rule of haex-ui).
+
+## 7. Do and don't
+
+- Do: show `primary` for "on" and nothing else, so on/off can be read at a glance.
+- Do: let a tile show the state Home Assistant reports, including `unavailable` and `unknown`.
+- Do: dim and disable states and controls while the connection is lost.
+- Don't: give an entity kind its own colour (no yellow lights, no blue thermostats).
+- Don't: show an unavailable device with `warning` or `destructive`.
+- Don't: build the room card, the tile or the banner inside a page; they are components.
+- Don't: add a header, sidebar or branding to `DashboardView`; the standalone shell owns the frame.
+
+## 8. Exceptions
+
+None. (A place that must hold its own colours is declared in `design-check.config.json`, as haex-ui describes.)
+
+## 9. Checks
+
+`pnpm check:design`, the design check of haex-ui (colour literals, palette classes, arbitrary colours, old neutral
+classes), as soon as haexhub has a package with interface code. Until then: none. The rule that most needs a check of
+its own is "a tile never shows a status colour for an entity state".
