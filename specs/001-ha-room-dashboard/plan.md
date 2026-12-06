@@ -104,9 +104,9 @@ Layouts of haexhub (structure in this repository, not building blocks): `Dashboa
 | Principle | Status |
 | --------- | ------ |
 | All work reaches `main` through a pull request from a topic branch (git-workflow) | Pass. Work is on `001-ha-room-dashboard`, authored in a registered worktree. |
-| Changes are authored in a repository-local worktree (general-coding) | Pass. Worktree `haexhub-wt-room-dashboard`. The first spec files were written in the primary checkout by mistake and moved; nothing was committed there. |
+| Changes are authored in a repository-local worktree (general-coding) | Pass. Worktree `haexhub-wt-room-dashboard`. |
 | Conventional Commits; no squash merge | Pass. Applies to every commit of the tasks. |
-| No agent self-reference in commits or files (general-coding) | Pass. A commit trailer was removed from the first commit before any push. |
+| No agent self-reference in commits or files (general-coding) | Pass. No commit message, file or comment refers to an agent. |
 | No secrets, no local absolute paths in git (repo-safety) | Pass. Cross-repo references use repository, full SHA and path. The Home Assistant image tag and the haex-ui commit are pinned; tokens live only in the browser. |
 | Cross-repo references pin immutable revisions (harness-governance) | Pass. haextension, haex-space and ansible are pinned by full SHA (checked: each commit is on a remote branch). |
 | Plan checked against the constitution; spec before plan (harness-governance) | Pass. This section. |
@@ -159,7 +159,7 @@ app/
 public/config.json                     # default (empty haUrl)
 docker/
 ├── Dockerfile
-├── nginx.conf
+├── default.conf.template
 └── entrypoint.sh
 compose.yaml
 nuxt.config.ts                         # ssr: false; extends the pinned haex-ui layer; i18n

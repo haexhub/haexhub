@@ -19,7 +19,7 @@ haexhub is a static single-page app, so its settings are read at start in the br
 
 | Variable | Default | Effect |
 | -------- | ------- | ------ |
-| `HAEXHUB_HA_URL` | empty | Written as `haUrl`. |
+| `HAEXHUB_HA_URL` | empty | Written as `haUrl`. It also decides the `connect-src` of the content-security policy: that origin and its `ws`/`wss` twin when set; any host on port 8123 (`http`, `https`, `ws`, `wss`) when empty, which matches the default address. |
 
 ## Check
 
