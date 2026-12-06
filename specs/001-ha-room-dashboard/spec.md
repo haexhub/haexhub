@@ -13,7 +13,7 @@
 - **Home Assistant (HA)**: the existing home automation system that manages devices, states and rooms. It stays the backend and is not modified.
 - **Entity**: a single readable or controllable thing in HA, such as a light, a switch, a temperature sensor or a roller shutter. An entity has a name, a state and possibly actions.
 - **Room**: an area of the home (an "Area" in HA), such as "Living room". Each entity belongs to at most one room, either directly or through the device it belongs to.
-- **Hidden entity**: an entity that is marked as hidden or disabled in HA, or that belongs to the Diagnostic or Configuration category. It appears only when the user switches on "Show all entities".
+- **Hidden entity**: an entity that is marked as hidden in HA, or that belongs to the Diagnostic or Configuration category. It appears only when the user switches on "Show all entities". An entity that is disabled in HA has no state and is never shown, with or without the switch.
 - **Dashboard**: the main view of haexhub, showing all rooms with their entities.
 - **haexhub**: the new, fully standalone web frontend of this spec, running in the browser next to HA.
 - **Delivery**: the combined package with which HA and haexhub run together on one machine.
@@ -23,7 +23,7 @@
 
 ### Session 2026-12-06
 
-- Q: Should the dashboard also show entities that are hidden or disabled in HA, or that belong to the Diagnostic or Configuration categories? → A: Like HA: hidden by default, and a "Show all entities" switch reveals them.
+- Q: Should the dashboard also show entities that are hidden or disabled in HA, or that belong to the Diagnostic or Configuration categories? → A: Like HA: hidden by default, and a "Show all entities" switch reveals them. (Planning refined this: disabled entities have no state in HA and are never shown; see Terms.)
 - Q: At which address does the user open haexhub after the start, and how do they reach the normal HA interface? → A: Two addresses: haexhub at its own address or port, HA at its usual one. A link in haexhub leads to the HA interface.
 - Q: How does the haex-vault app relate to the standalone web frontend? → A: They are two separate interfaces. haexhub is a fully standalone web frontend that runs next to HA. The haex-vault app is a second interface. The only thing they share is haex-ui, so that they look very similar and nothing is developed twice. (Replaces the earlier assumption that the same interface runs in both places.)
 - Q: Does the haex-vault app stay part of this spec, or become a separate later spec? → A: A separate, later spec. The former story 4 and SC-008 move there. This spec keeps FR-019 as the rule for haexhub, so that shared building blocks are created once in haex-ui.
@@ -122,7 +122,7 @@ I start a single Docker setup on my computer or server, and afterwards HA runs w
 - **FR-018**: haexhub MUST be a fully standalone web frontend that runs without haex-vault or any other haex application.
 - **FR-019**: haexhub MUST be built from the shared building blocks and the appearance of haex-ui, so that it looks like other haex interfaces. A building block that another haex interface (such as a later haex-vault app) would also need MUST be created once in haex-ui and not inside haexhub.
 - **FR-020**: The dashboard MUST be readable and operable on small screens.
-- **FR-021**: The dashboard MUST omit hidden entities by default, that is entities that are hidden or disabled in HA or that belong to the Diagnostic or Configuration category.
+- **FR-021**: The dashboard MUST omit hidden entities by default, that is entities that are hidden in HA or that belong to the Diagnostic or Configuration category. It MUST NOT show entities that are disabled in HA.
 - **FR-022**: The dashboard MUST offer a "Show all entities" switch that shows and hides hidden entities in their rooms. It is switched off when the dashboard opens.
 
 ### Key Entities
