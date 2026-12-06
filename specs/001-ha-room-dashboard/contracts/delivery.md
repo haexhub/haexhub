@@ -7,7 +7,7 @@ The delivery is one `compose.yaml` at the repository root plus a `docker/` direc
 | Service | Image | Network | Persistent data | Port |
 | ------- | ----- | ------- | --------------- | ---- |
 | `homeassistant` | `lscr.io/linuxserver/homeassistant`, pinned to a tag | host (as the existing Ansible role, so device discovery works) | named volume mounted at `/config` | 8123 (HA's own, on the host) |
-| `haexhub` | built from `docker/Dockerfile` | default bridge | none | `${HAEXHUB_PORT:-8124}` → 80 |
+| `haexhub` | built from `docker/Dockerfile` | default bridge | none | `${HAEXHUB_PORT:-8124}` → 8080 |
 
 ## Behaviour
 
@@ -33,4 +33,4 @@ On a fresh machine HA shows its own onboarding at `http://<host>:8123`. The user
 
 ## Image content
 
-The haexhub image holds only the generated static files, an nginx configuration with a content-security policy, and an entrypoint that writes `config.json`. It runs without root privileges. It holds no secret.
+The haexhub image holds only the generated static files, an nginx configuration template with a content-security policy, and an entrypoint that writes `config.json` and computes the policy's `connect-src` from `HAEXHUB_HA_URL`. It runs without root privileges. It holds no secret.

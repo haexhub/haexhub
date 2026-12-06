@@ -40,7 +40,7 @@ These shapes are the input of the normaliser; their exact field names are verifi
 | `status` | `available` \| `unavailable` \| `unknown` | `unavailable` and `unknown` from `state`; otherwise `available`. |
 | `roomId` | string | The entity's own area id, else the area id of its device, else `no-room`. |
 | `hidden` | boolean | True when HA marks the entity hidden, or its entity category is Diagnostic or Configuration (spec FR-021). |
-| `operable` | boolean | True when `domain` is `light` or `switch` and `status` is `available` and the connection is `connected` (research R5; spec FR-009, FR-012). |
+| `operable` | boolean | True when `domain` is `light` or `switch` and `status` is `available` (research R5; spec FR-009). While the connection is `reconnecting` the dashboard disables every control (spec FR-012); that is a rule of the view, not part of the entity. |
 
 - An entity with a state but no registry entry (for example one created by a template without a unique id) is shown with `hidden = false` and `roomId = no-room`.
 - An entity in the registry without a state (not yet reported) is not shown until it has one.

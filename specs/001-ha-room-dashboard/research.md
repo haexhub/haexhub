@@ -52,7 +52,7 @@ Sources are the Home Assistant developer documentation (authentication API and W
 
 ## R7. How is haexhub built and served?
 
-- **Decision**: Nuxt 4 as a single-page app (`ssr: false`), `nuxt generate`, the static output served by an `nginx` image. A small entrypoint writes `config.json` from environment variables at container start.
+- **Decision**: Nuxt 4 as a single-page app (`ssr: false`), `nuxt generate`, the static output served by an unprivileged `nginx` image (port 8080 inside the container). A small entrypoint writes `config.json` from environment variables at container start.
 - **Rationale**: haexhub has no server of its own (spec: no backend as a replacement), so static files are enough. A static image is smaller and has less to maintain than the Node server image of the haex-space Dockerfile, which is only used as a template for the multi-stage build with `corepack` and `pnpm`.
 - **Alternatives considered**: Node server (`.output/server/index.mjs`) as in haex-space: rejected, there is no server logic and no secret. Embedding the files into the HA container: rejected, it changes HA (FR-014).
 
