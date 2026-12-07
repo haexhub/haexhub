@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
+import { e2ePorts } from './tests/e2e/support/stack'
+
 export default defineConfig({
   testDir: 'tests/e2e',
   globalSetup: './tests/e2e/global-setup.ts',
@@ -8,7 +10,7 @@ export default defineConfig({
   timeout: 60_000,
   use: {
     locale: 'en-US',
-    baseURL: process.env.HAEXHUB_URL ?? 'http://localhost:8124',
+    baseURL: `http://localhost:${e2ePorts().hubPort}`,
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },

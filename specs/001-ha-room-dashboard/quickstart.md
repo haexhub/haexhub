@@ -62,16 +62,16 @@ These are the points the HA documentation does not settle (research R1, R3, R4, 
 pnpm install
 pnpm test            # Vitest: normalisation, operable rules, config, component tests
 pnpm test:contract   # replayed HA message sequences against the HaClient fake
-pnpm exec playwright install chromium
-pnpm test:e2e        # Playwright against the compose stack
+pnpm test:e2e        # Playwright against a stack of its own: compose.yaml plus tests/e2e/compose.e2e.yaml
+pnpm test:e2e:all    # the same against the LinuxServer.io and the official Home Assistant image
 pnpm check:design    # the design check of haex-ui
 ```
 
-The end-to-end tests need a throwaway Home Assistant volume. Setup uses the fixed usernames `admin` and `viewer` with
-one shared password; `HAEXHUB_E2E_PASSWORD` supplies that password, not a username. Existing test accounts must be
-named `admin` and `viewer`. The tests persistently change entity assignments, add 200 helpers, write `demo:` to
-`configuration.yaml`, and restart Home Assistant. One test also stops and restarts it, and another runs
-`docker compose down` and `up`.
+The end-to-end tests start their own stack under the compose project `haexhub-e2e` (ports 18123 and 18124, a fresh
+volume that is removed when the run ends) and never touch a stack that is already running. Setup onboards `admin` and
+`viewer` with a password made for the run, adds the demo integration, two rooms and 200 helpers, and restarts Home
+Assistant. One test also stops and restarts it, and another runs `docker compose down` and `up`. The run is repeated
+with `pnpm test:e2e:official` against the official Home Assistant image.
 
 ## Results of the end-to-end run
 
