@@ -5,7 +5,6 @@ const alias = { '~': fileURLToPath(new URL('./app', import.meta.url)) }
 
 export default defineConfig({
   test: {
-    passWithNoTests: true,
     projects: [
       {
         resolve: { alias },
