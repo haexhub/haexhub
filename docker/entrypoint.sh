@@ -1,6 +1,6 @@
 #!/bin/sh
 # Writes config.json from HAEXHUB_HA_URL and derives the connect-src of the content-security policy,
-# then hands over to the nginx image's own entrypoint (specs/001-ha-room-dashboard/contracts/runtime-config.md).
+# the script-src of the policy, then hands over to the nginx image's own entrypoint (specs/001-ha-room-dashboard/contracts/runtime-config.md).
 #
 # Only an absolute http(s) address without a path is accepted. Anything else is ignored with a warning, so
 # that the value can neither break config.json nor widen the policy.
@@ -33,5 +33,20 @@ else
   HAEXHUB_CSP_CONNECT="'self' http://*:8123 https://*:8123 ws://*:8123 wss://*:8123"
 fi
 export HAEXHUB_CSP_CONNECT
+
+# The page has inline scripts whose text changes with every build. The image build recorded their hashes; only
+# well-formed sha256 tokens are taken over, so the file cannot widen the policy.
+HASHES_FILE="${HAEXHUB_SCRIPT_HASHES_FILE:-/etc/haexhub/script-src-hashes}"
+HAEXHUB_CSP_SCRIPT="'self'"
+if [ -r "$HASHES_FILE" ]; then
+  set -f
+  for token in $(cat "$HASHES_FILE"); do
+    if printf '%s' "$token" | grep -Eq "^'sha256-[A-Za-z0-9+/]+={0,2}'$"; then
+      HAEXHUB_CSP_SCRIPT="$HAEXHUB_CSP_SCRIPT $token"
+    fi
+  done
+  set +f
+fi
+export HAEXHUB_CSP_SCRIPT
 
 exec "$NEXT_ENTRYPOINT" "$@"

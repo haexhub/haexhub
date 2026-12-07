@@ -27,22 +27,32 @@ const entityIds = (rooms: ReturnType<typeof normalize>, roomId: string) =>
   rooms.find((r) => r.id === roomId)?.entities.map((e) => e.entityId)
 
 describe('normalize: names', () => {
-  it('uses the registry display name, else friendly_name, else the entity id', () => {
+  it('uses friendly_name, else the registry display name, else the entity id', () => {
     const rooms = normalize(
       inputOf({
         states: {
           'light.a': state('light.a', 'on', 'Friendly A'),
-          'light.b': state('light.b', 'on', 'Friendly B'),
+          'light.b': state('light.b', 'on'),
           'light.c': state('light.c', 'on'),
         },
         entityRegistry: {
           entity_categories: {},
-          entities: [{ ei: 'light.a', en: 'Display A' }, { ei: 'light.b' }],
+          entities: [{ ei: 'light.a', en: 'Display A' }, { ei: 'light.b', en: 'Display B' }],
         },
       }),
     )
     const names = Object.fromEntries(rooms[0]!.entities.map((e) => [e.entityId, e.name]))
-    expect(names).toEqual({ 'light.a': 'Display A', 'light.b': 'Friendly B', 'light.c': 'light.c' })
+    expect(names).toEqual({ 'light.a': 'Friendly A', 'light.b': 'Display B', 'light.c': 'light.c' })
+  })
+
+  it('prefers friendly_name because the registry name is only the part of the name that follows the device name', () => {
+    const rooms = normalize(
+      inputOf({
+        states: { 'sensor.sun_next_dawn': state('sensor.sun_next_dawn', '1', 'Sun Next dawn') },
+        entityRegistry: { entity_categories: {}, entities: [{ ei: 'sensor.sun_next_dawn', en: 'Next dawn' }] },
+      }),
+    )
+    expect(rooms[0]!.entities[0]!.name).toBe('Sun Next dawn')
   })
 })
 

@@ -54,7 +54,7 @@ export function normalize({ states, entityRegistry, areas, devices, showAll }: N
     const friendly = state.attributes.friendly_name
     const entity: Entity = {
       entityId: state.entity_id,
-      name: entry?.en || friendly || state.entity_id,
+      name: friendly || entry?.en || state.entity_id,
       domain,
       state: state.state,
       status,

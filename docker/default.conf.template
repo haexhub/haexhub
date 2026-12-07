@@ -1,5 +1,5 @@
 # Filled by the nginx image's own entrypoint: only variables that exist in the environment are replaced,
-# so the nginx variables below stay as they are. HAEXHUB_CSP_CONNECT comes from docker/entrypoint.sh.
+# so the nginx variables below stay as they are. HAEXHUB_CSP_CONNECT and HAEXHUB_CSP_SCRIPT come from docker/entrypoint.sh.
 server {
     listen 8080;
     server_name _;
@@ -9,7 +9,7 @@ server {
 
     # Everything comes from this origin. Only the connection may reach Home Assistant (research R7, R9).
     # `add_header` is set once here and not repeated below: a location with its own `add_header` would drop these.
-    add_header Content-Security-Policy "default-src 'self'; connect-src ${HAEXHUB_CSP_CONNECT}; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src ${HAEXHUB_CSP_SCRIPT}; connect-src ${HAEXHUB_CSP_CONNECT}; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
     add_header X-Content-Type-Options "nosniff" always;
 
     # The runtime configuration is written at container start and must never come from a cache.

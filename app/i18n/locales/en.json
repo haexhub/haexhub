@@ -10,7 +10,8 @@
     "entityCount": "{count} entities"
   },
   "connection": {
-    "lost": "The connection to Home Assistant is lost. Showing the last known state; trying to reconnect."
+    "lost": "The connection to Home Assistant is lost. Showing the last known state; trying to reconnect.",
+    "registryError": "Some data from Home Assistant could not be refreshed. Showing the last known data."
   },
   "action": {
     "failed": "Home Assistant could not carry out the action: {reason}"
