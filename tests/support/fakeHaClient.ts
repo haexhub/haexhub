@@ -34,6 +34,8 @@ export interface FakeOptions {
   storedTokens?: boolean
   /** Home Assistant cannot be reached at the first connect. */
   unreachable?: boolean
+  /** The stored tokens are rejected at the connect (expired and not refreshable). */
+  tokensInvalid?: boolean
 }
 
 const clone = <T>(value: T): T => structuredClone(value)
@@ -49,11 +51,14 @@ export class FakeHaClient implements HaClient {
   readonly serviceCalls: ServiceCall[] = []
   /** How often each registry was requested. */
   readonly fetchCount = { entity: 0, area: 0, device: 0 }
+  /** How often the sign-in was started. */
+  signInCalls = 0
   storedTokens: boolean
   connectionStatus: ConnectionStatus = 'connected'
 
   private scenario: HaScenario
   private readonly unreachable: boolean
+  private readonly tokensInvalid: boolean
   private connected = false
   private serviceFailure: string | undefined
   private registryFailure = false
@@ -66,6 +71,7 @@ export class FakeHaClient implements HaClient {
     this.scenario = clone(scenario)
     this.storedTokens = options.storedTokens ?? false
     this.unreachable = options.unreachable ?? false
+    this.tokensInvalid = options.tokensInvalid ?? false
   }
 
   async restoreSession(): Promise<boolean> {
@@ -73,6 +79,7 @@ export class FakeHaClient implements HaClient {
   }
 
   async signIn(): Promise<void> {
+    this.signInCalls += 1
     this.storedTokens = true
   }
 
@@ -83,7 +90,10 @@ export class FakeHaClient implements HaClient {
 
   async connect(): Promise<void> {
     if (this.unreachable) throw new HaUnreachableError(this.haUrl)
-    if (!this.storedTokens) throw new HaAuthError()
+    if (this.tokensInvalid || !this.storedTokens) {
+      this.storedTokens = false
+      throw new HaAuthError()
+    }
     this.connected = true
     this.connectionStatus = 'connected'
   }
@@ -195,6 +205,11 @@ export class FakeHaClient implements HaClient {
     this.storedTokens = false
     this.connected = false
     for (const listener of [...this.lostListeners]) listener()
+  }
+
+  /** How many listeners follow the states; zero after the session ended. */
+  get stateSubscribers(): number {
+    return this.stateListeners.size
   }
 
   get isConnected(): boolean {
