@@ -13,7 +13,7 @@
     "test:contract": "vitest run --project contract",
     "test:e2e": "playwright test",
     "test:e2e:official": "HAEXHUB_E2E_HA=official playwright test",
-    "test:e2e:all": "pnpm test:e2e && pnpm test:e2e:official",
+    "test:e2e:all": "HAEXHUB_E2E_HA=linuxserver pnpm test:e2e && pnpm test:e2e:official",
     "check:design": "node node_modules/@haex-space/ui/scripts/check-design.js"
   },
   "dependencies": {

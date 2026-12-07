@@ -1,6 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { e2ePorts } from './tests/e2e/support/stack'
+import { randomUUID } from 'node:crypto'
+
+import { E2E_PROJECT, e2ePorts } from './tests/e2e/support/stack'
+
+process.env.HAEXHUB_E2E_PROJECT = `${E2E_PROJECT}-${randomUUID().slice(0, 12)}`
 
 export default defineConfig({
   testDir: 'tests/e2e',

@@ -6,12 +6,18 @@ export default async function globalSetup(): Promise<() => void> {
   // One password per run, for the stack of this run; the workers inherit it.
   process.env.HAEXHUB_E2E_PASSWORD = `E2e-${crypto.randomUUID()}`
   const stack = currentStack()
-  console.log(`end-to-end stack: Home Assistant ${stack.haImage} (${stack.variant}) on ${stack.haUrl}, haexhub on ${stack.hubUrl}`)
+  console.log(
+    `end-to-end stack ${stack.project}: Home Assistant ${stack.haImage} (${stack.variant}) on ${stack.haUrl}, haexhub on ${stack.hubUrl}`,
+  )
   const stop = startStack()
   try {
     await prepareHa()
   } catch (error) {
-    stop()
+    try {
+      stop()
+    } catch {
+      // Preserve the setup error while teardown is best-effort.
+    }
     throw error
   }
   return stop
