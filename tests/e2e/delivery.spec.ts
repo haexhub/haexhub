@@ -5,7 +5,9 @@ import { expect, test } from '@playwright/test'
 import { adminSocket, credentials, HA_URL, login, waitForHa } from './support/ha'
 
 test.describe('delivery', () => {
-  test.skip(({}, info) => info.project.name !== 'desktop', 'one run is enough')
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough')
+  })
 
   async function areaNames(): Promise<string[]> {
     const { admin, password } = credentials()
