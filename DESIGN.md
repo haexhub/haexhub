@@ -10,7 +10,7 @@
     knows it was decided and not forgotten.
 -->
 
-**Extends**: `DESIGN.md` of `@haex-space/ui` (haex-ui). Repository `https://github.com/haex-space/haextension`, commit `c8c0b57f92bff05b6fdb57e467529dc126fdcb5a`, path `packages/haex-ui/DESIGN.md`.
+**Extends**: `DESIGN.md` of `@haex-space/ui` (haex-ui). Repository `https://github.com/haex-space/haextension`, commit `93f224e306332a6c9da42c98334a8e46f9e7a991`, path `packages/haex-ui/DESIGN.md`.
 
 This document holds only what haexhub adds or does differently. Colour roles, typography, the spacing and radius steps,
 depth, the compact mode below the `md` breakpoint and the rules for a missing building block are those of haex-ui and

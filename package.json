@@ -34,7 +34,7 @@
     "vue-sonner": "^2.0.9"
   },
   "devDependencies": {
-    "@haex-space/ui": "github:haex-space/haextension#c8c0b57f92bff05b6fdb57e467529dc126fdcb5a&path:/packages/haex-ui",
+    "@haex-space/ui": "github:haex-space/haextension#93f224e306332a6c9da42c98334a8e46f9e7a991&path:/packages/haex-ui",
     "@nuxt/test-utils": "^4.4.0",
     "@playwright/test": "^1.65.2",
     "@vue/test-utils": "^2.6.0",
