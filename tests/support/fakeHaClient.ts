@@ -158,7 +158,7 @@ export class FakeHaClient implements HaClient {
     } else {
       this.scenario.states.push({ entity_id: entityId, state, attributes })
     }
-    this.emitStates()
+    if (this.connected) this.emitStates()
   }
 
   /** Replaces what the registries answer from now on (does not emit an event). */
@@ -179,11 +179,11 @@ export class FakeHaClient implements HaClient {
   }
 
   /** The socket is ready again; the library resubscribes the states. */
-  reconnect(): void {
+  reconnect(publishSnapshot = true): void {
     this.connected = true
     this.connectionStatus = 'connected'
     for (const listener of [...this.statusListeners]) listener('connected')
-    this.emitStates()
+    if (publishSnapshot) this.emitStates()
   }
 
   /** The next `callService` is refused with this reason. */

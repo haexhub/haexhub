@@ -25,6 +25,7 @@ export interface LibraryDeps {
   library: Library
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
   location: { search: string; pathname: string }
+  secureContext: boolean
   /** Replaces the address in the address bar without a reload. */
   replaceUrl: (path: string) => void
 }
@@ -34,6 +35,7 @@ function browserDeps(): LibraryDeps {
     library: haLibrary,
     storage: window.localStorage,
     location: window.location,
+    secureContext: window.isSecureContext,
     replaceUrl: (path) => window.history.replaceState(null, '', path),
   }
 }
@@ -112,6 +114,9 @@ export function createHaClient(haUrl: string, deps: LibraryDeps = browserDeps())
     },
 
     async signIn() {
+      if (!deps.secureContext) {
+        throw new Error('secure_context_required')
+      }
       saveTokens(null)
       // Without tokens the library sends the browser to the Home Assistant login and never returns.
       auth = await library.getAuth(authOptions)

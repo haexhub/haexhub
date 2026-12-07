@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
-const { status, unreachableUrl, signIn } = useHaSession()
+const { status, unreachableUrl, signInError, signIn } = useHaSession()
 const busy = computed(() => status.value === 'signing-in')
 </script>
 
@@ -9,6 +9,7 @@ const busy = computed(() => status.value === 'signing-in')
     <ShadcnAlert v-if="unreachableUrl" variant="warning">
       {{ t('signIn.unreachable', { url: unreachableUrl }) }}
     </ShadcnAlert>
+    <ShadcnAlert v-if="signInError" variant="warning">{{ t(`signIn.${signInError}`) }}</ShadcnAlert>
     <ShadcnButton :disabled="busy" @click="signIn()">{{ t('signIn.button') }}</ShadcnButton>
   </div>
 </template>

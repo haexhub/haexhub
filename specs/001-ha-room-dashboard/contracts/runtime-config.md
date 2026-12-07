@@ -14,12 +14,13 @@ haexhub is a static single-page app, so its settings are read at start in the br
 
 - A file that is missing, not valid JSON, or has an invalid `haUrl` is treated as absent and the default applies. The dashboard does not fail because of it.
 - The value is not a secret. No token or password is ever written to this file.
+- Literal IP addresses other than `127.0.0.1` are not accepted in the Docker runtime configuration because CSP host sources do not reliably match IP literals; configure a DNS hostname that resolves to the address instead.
 
 ## Container environment
 
 | Variable | Default | Effect |
 | -------- | ------- | ------ |
-| `HAEXHUB_HA_URL` | empty | Written as `haUrl`. It also decides the `connect-src` of the content-security policy: that origin and its `ws`/`wss` twin when set; any host on port 8123 (`http`, `https`, `ws`, `wss`) when empty, which matches the default address. |
+| `HAEXHUB_HA_URL` | empty | Written as `haUrl`. It also decides the `connect-src` of the content-security policy: that origin and its `ws`/`wss` twin when set; any host on port 8123 (`http`, `https`, `ws`, `wss`) when empty, which matches the default address. Ports must be in the range 1–65535. |
 
 ## Check
 

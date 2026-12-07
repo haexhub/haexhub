@@ -83,4 +83,22 @@ describe('control contract', () => {
     await app.control.toggle('light.kitchen')
     expect(client.serviceCalls).toHaveLength(1)
   })
+
+  it('drops repeated toggles for an entity while its previous call is pending', async () => {
+    const { client, app } = await signedInApp()
+    let finishCall!: () => void
+    client.callService = async (domain, service, entityId) => {
+      client.serviceCalls.push({ domain, service, entityId })
+      await new Promise<void>((resolve) => {
+        finishCall = resolve
+      })
+    }
+
+    const first = app.control.toggle('light.kitchen')
+    await Promise.resolve()
+    await app.control.toggle('light.kitchen')
+    expect(client.serviceCalls).toEqual([{ domain: 'light', service: 'toggle', entityId: 'light.kitchen' }])
+    finishCall()
+    await first
+  })
 })

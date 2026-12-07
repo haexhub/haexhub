@@ -56,6 +56,22 @@ describe('docker/entrypoint.sh', () => {
     expect(run('https://ha.example/').config).toEqual({ haUrl: 'https://ha.example' })
   })
 
+  it('accepts a case-insensitive scheme and normalizes it for the WebSocket origin', () => {
+    expect(run('HTTPS://ha.example:8123').config).toEqual({ haUrl: 'https://ha.example:8123' })
+    expect(run('HTTPS://ha.example:8123').connect).toBe("'self' https://ha.example:8123 wss://ha.example:8123")
+  })
+
+  it('rejects invalid ports and IP literals that cannot be represented in a CSP host source', () => {
+    for (const bad of ['http://ha.example:65536', 'http://[fd00::1]:8123', 'http://[::1]', 'http://192.168.1.10:8123']) {
+      const result = run(bad)
+      expect(result.config, bad).toEqual({ haUrl: '' })
+      expect(result.connect, bad).toBe(DEFAULT_CONNECT)
+    }
+    const localhost = run('http://127.0.0.1:8123')
+    expect(localhost.config).toEqual({ haUrl: 'http://127.0.0.1:8123' })
+    expect(localhost.connect).toBe("'self' http://127.0.0.1:8123 ws://127.0.0.1:8123")
+  })
+
   it('allows that origin and its ws twin in connect-src when the address is set', () => {
     expect(run('http://ha.local:8123').connect).toBe("'self' http://ha.local:8123 ws://ha.local:8123")
     expect(run('https://ha.example').connect).toBe("'self' https://ha.example wss://ha.example")

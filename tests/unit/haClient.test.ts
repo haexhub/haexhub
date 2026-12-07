@@ -33,7 +33,7 @@ function fakeConn() {
   }
 }
 
-function setup(overrides: { search?: string; stored?: unknown } = {}) {
+function setup(overrides: { search?: string; stored?: unknown; secureContext?: boolean } = {}) {
   const data = new Map<string, string>()
   if (overrides.stored !== undefined) data.set(TOKEN_STORAGE_KEY, JSON.stringify(overrides.stored))
   const conn = fakeConn()
@@ -53,6 +53,7 @@ function setup(overrides: { search?: string; stored?: unknown } = {}) {
       removeItem: (key) => void data.delete(key),
     },
     location: { search: overrides.search ?? '', pathname: '/' },
+    secureContext: overrides.secureContext ?? true,
     replaceUrl,
   }
   return { client: createHaClient(HA_URL, deps), data, conn, library, replaceUrl }
@@ -115,6 +116,12 @@ describe('signIn', () => {
     expect(JSON.parse(data.get(TOKEN_STORAGE_KEY)!)).toMatchObject({ hassUrl: HA_URL, refresh_token: 'r' })
     options.saveTokens(null)
     expect(data.has(TOKEN_STORAGE_KEY)).toBe(false)
+  })
+
+  it('does not start an OAuth flow without a secure browser context', async () => {
+    const { client, library } = setup({ secureContext: false })
+    await expect(client.signIn()).rejects.toThrow('secure_context_required')
+    expect(library.getAuth).not.toHaveBeenCalled()
   })
 })
 

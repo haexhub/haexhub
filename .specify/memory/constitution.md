@@ -31,9 +31,11 @@ twice.
 
 ### IV. Tests Come First (NON-NEGOTIABLE)
 For every change in behaviour, the test that checks it MUST be written before the code it checks,
-and MUST be seen to fail first. A change is complete only when its tests pass. Tests MUST NOT use a
-real network; the Home Assistant connection is replaced at one explicit boundary. A test that
-cannot fail for a real regression does not count.
+and MUST be seen to fail first. A change is complete only when its tests pass. Unit, component, and
+contract tests MUST NOT use a real network; the Home Assistant connection is replaced at one explicit
+boundary. End-to-end tests MAY use the local Docker Compose Home Assistant service, and MUST use a
+throwaway volume because setup changes Home Assistant state and configuration. A test that cannot fail
+for a real regression does not count.
 
 Rationale: The dashboard shows live state from a system we do not control. Tests against a faked
 boundary are the only repeatable proof that it behaves.

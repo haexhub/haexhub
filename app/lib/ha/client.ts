@@ -50,7 +50,7 @@ export interface HaClient {
    * Resolves `true` when a session exists, `false` when the user has to sign in. Never starts the sign-in.
    */
   restoreSession(): Promise<boolean>
-  /** Starts the sign-in at the Home Assistant login page. */
+  /** Starts sign-in at Home Assistant's login page; rejects if an insecure page would omit PKCE. */
   signIn(): Promise<void>
   /** Forgets the tokens. */
   signOut(): Promise<void>

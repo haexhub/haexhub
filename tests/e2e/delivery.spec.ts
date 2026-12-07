@@ -31,7 +31,7 @@ test.describe('delivery', () => {
     const link = page.getByRole('link', { name: 'Open Home Assistant' })
     await expect(link).toHaveAttribute('href', HA_URL)
     const [target] = await Promise.all([page.context().waitForEvent('page'), link.click()])
-    await target.waitForURL(new RegExp(`^${HA_URL}`))
+    await target.waitForURL((url) => new URL(url).origin === new URL(HA_URL).origin)
   })
 
   test('answers every request with a content-security policy that allows its own scripts only by hash', async ({ request }) => {

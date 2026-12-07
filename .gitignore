@@ -19,5 +19,6 @@ graphify-out/
 .spaex/manifest.json.lock
 .spaex/install.lock
 test-results/
+.e2e/
 playwright-report/
 coverage/

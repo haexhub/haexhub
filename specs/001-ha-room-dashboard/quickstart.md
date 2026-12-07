@@ -41,7 +41,7 @@ Expected: two room cards with their entities, a "No room" card with the sensor, 
 
 ```sh
 docker compose down && docker compose up -d
-docker compose pull haexhub && docker compose up -d haexhub
+docker compose up -d --build --no-deps haexhub
 ```
 
 Expected: the HA account, areas and devices are all still there after both.
@@ -59,11 +59,19 @@ These are the points the HA documentation does not settle (research R1, R3, R4, 
 ## Automated tests
 
 ```sh
+pnpm install
 pnpm test            # Vitest: normalisation, operable rules, config, component tests
 pnpm test:contract   # replayed HA message sequences against the HaClient fake
+pnpm exec playwright install chromium
 pnpm test:e2e        # Playwright against the compose stack
 pnpm check:design    # the design check of haex-ui
 ```
+
+The end-to-end tests need a throwaway Home Assistant volume. Setup uses the fixed usernames `admin` and `viewer` with
+one shared password; `HAEXHUB_E2E_PASSWORD` supplies that password, not a username. Existing test accounts must be
+named `admin` and `viewer`. The tests persistently change entity assignments, add 200 helpers, write `demo:` to
+`configuration.yaml`, and restart Home Assistant. One test also stops and restarts it, and another runs
+`docker compose down` and `up`.
 
 ## Results of the end-to-end run
 
@@ -75,5 +83,5 @@ Run on 2026-12-07 against `docker compose` with Home Assistant `2026.12.0-ls270`
 | S2, SC-001 | Rooms, "No room", hidden (`Bed Light`) and diagnostic (`Sun Next dawn`) entities as expected; "Show all entities" shows them and is off again after a reload. With 200 additional helpers all tiles are shown within 3 seconds of a reload with a signed-in session. |
 | S3, SC-002, SC-003 | A light switched in Home Assistant changes in haexhub within 2 seconds. A light operated in haexhub changes in Home Assistant, and haexhub shows the state Home Assistant confirms. Not covered by an end-to-end test: renaming an area (covered by the contract test `load-and-live`). |
 | S4, SC-007 | Stopping Home Assistant shows the warning alert and dims the tiles; after it answers again the alert is gone within 10 seconds. Not covered by an end-to-end test: revoking the refresh token (covered by the contract test `session`). |
-| S5, SC-006 | After `docker compose down` / `up`, and after replacing only the haexhub container (rebuilt, `--no-deps`), the Home Assistant areas are unchanged. `docker compose pull haexhub` does not apply while the image is built locally. |
+| S5, SC-006 | After `docker compose down` / `up`, and after replacing only the haexhub container with `docker compose up -d --build --no-deps haexhub`, the Home Assistant areas are unchanged. |
 | SC-008 | No sideways scroll at 360 px. |

@@ -89,7 +89,7 @@ Checked against `DESIGN.md` and haex-ui @ `93f224e306332a6c9da42c98334a8e46f9e7a
 | Component | Why nothing existing fits | Lives in (`@haex-space/ui`) | Line it adds |
 |---|---|---|---|
 | `ShadcnCollapsible` | haex-ui has no Collapsible or Accordion. | `components/shadcn/collapsible/` | "Components" entry: collapsible region |
-| `ShadcnAlert` (variant `warning`) | Only the modal `alert-dialog` exists. The connection banner is this alert, not a component of its own. | `components/shadcn/alert/index.vue` | "Components" entry: non-modal notice, `warning` only for loss of connection or state |
+| `ShadcnAlert` (variant `warning`) | Only the modal `alert-dialog` exists. The connection banner is this alert, not a component of its own. | `components/shadcn/alert/index.vue` | "Components" entry: non-modal notice, `warning` for Home Assistant connection, registry refresh, or secure sign-in problems |
 | `UiEntityTile` | Nothing comparable. Presentation only: name, state, kind, operable by props, action by event. | `components/ui/entity-tile/index.vue` | Entry: tile for a single thing with an optional switch |
 | `UiRoomCard` | Nothing comparable. Card with title, count and collapsible content (uses `ShadcnCard` and `ShadcnCollapsible`). | `components/ui/room-card/index.vue` | Entry: collapsible group of tiles |
 

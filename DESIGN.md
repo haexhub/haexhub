@@ -24,7 +24,7 @@ the planned one.
 A calm control surface for a home: it shows what is on, what is off and what cannot be reached, and lets a finger
 change it in one touch. haexhub is a standalone web interface next to Home Assistant, built on haex-ui; it carries no
 colour of its own, so it looks like the other haex interfaces. Colour means state: `primary` marks something that is on or active,
-neutral means off, and `warning` is reserved for a lost connection to Home Assistant.
+neutral means off, and `warning` is reserved for Home Assistant connection or data-refresh problems.
 
 ## 2. Colour and tokens
 
@@ -35,7 +35,7 @@ neutral means off, and `warning` is reserved for a lost connection to Home Assis
 | `primary` | An entity that is on or active (a lit tile, a switched-on switch). Also the focus ring. It is not used for decoration. |
 | `muted`, `muted-foreground` | An entity that is off; secondary text such as the room's entity count or a tile's state text. |
 | `card`, `border` | The room card and the entity tile on it. |
-| `warning` | The connection banner (section 6). Never for an entity state. |
+| `warning` | A Home Assistant connection or data-refresh problem (section 6). Never for an entity state. |
 | `destructive` | A failed action's toast (section 6). Not for an entity state; "off" is not an error. |
 
 An entity that is `unavailable` or `unknown` is shown with `muted-foreground` and a disabled control. It does not use
@@ -66,7 +66,7 @@ and the data stay in haexhub.
 | `ShadcnButton` | Every action that is not a switch (retry, expand all) | default, secondary, outline, ghost | Rules of haex-ui; one main action per view. | `components/shadcn/button/Button.vue` |
 | `UiEntityTile` | One entity: name, state, and the control if it is operable | operable, read-only, unavailable | Operable: the whole tile toggles and shows `primary` when on. Read-only: no control. Unavailable, unknown or while the connection is lost: no control is offered; the state shows as a muted badge, and while the connection is lost the tile is dimmed. Any kind not yet known renders as read-only name plus state (spec FR-011). | `components/ui/entity-tile/index.vue` of `@haex-space/ui` |
 | `UiRoomCard` | One room (or the derived "No room" section) with its tiles | room, no-room | Collapsible, expanded by default. The header shows the entity count. A room without entities is not shown. | `components/ui/room-card/index.vue` of `@haex-space/ui` |
-| `ShadcnAlert` | The loss of the connection to Home Assistant | default, `warning` | Non-modal, stays until the cause is gone; the connection banner is this alert in the `warning` variant, not a component of its own. Section 6. | `components/shadcn/alert/index.vue` of `@haex-space/ui` |
+| `ShadcnAlert` | Home Assistant connection, registry refresh, or secure sign-in problems | default, `warning` | Non-modal, stays until the cause is gone; a `warning` notice is not a component of its own. Section 6. | `components/shadcn/alert/index.vue` of `@haex-space/ui` |
 | `ShadcnCollapsible` | Collapsing and expanding the content of a `UiRoomCard` | default | Keyboard operable; expanded by default in `UiRoomCard`. | `components/shadcn/collapsible/` of `@haex-space/ui` |
 
 Raw elements that must not appear outside the shared components: `<button>`, `<input>`, `<select>`, `<textarea>`,
@@ -86,7 +86,7 @@ first, then used.** It is not built locally in a page.
 
 | Layout | Use it for | Regions | Path |
 | ------ | ---------- | ------- | ---- |
-| `DashboardView` | The room dashboard of haexhub | banner (top, only when the connection is lost), toolbar (the "Show all entities" `ShadcnSwitch`, off on open), content (a grid of `UiRoomCard`) | `app/components/dashboard/DashboardView.vue` |
+| `DashboardView` | The room dashboard of haexhub | banner (top when the connection is lost or data is refreshing), toolbar (the "Show all entities" `ShadcnSwitch`, off on open), content (a grid of `UiRoomCard`) | `app/components/dashboard/DashboardView.vue` |
 | Standalone shell | haexhub's page frame: sign-in and the frame around `DashboardView` | header (holds the link to the Home Assistant interface, spec FR-017), content | `app/layouts/default.vue` |
 
 `DashboardView` has no header, sidebar or frame of its own; the standalone shell adds them. This layout belongs to
@@ -105,15 +105,15 @@ A page uses one of these layouts and defines no outer structure of its own.
   user asked for (spec FR-010). There is no success toast.
 - **Error of an action**: a toast (`ShadcnSonner`) with the reason Home Assistant gave. The tile keeps showing the real
   state. The user retries by using the control again; there is no inline error and no retry button.
-- **Connection lost**: `ShadcnAlert` in its `warning` variant at the top of `DashboardView`, as long as the connection is
-  down. All shown states are dimmed and all controls are disabled, because the states may be out of date (spec
-  FR-012). When the connection returns the banner disappears and the states and controls return by themselves (spec
+- **Connection or registry refresh problem**: `ShadcnAlert` in its `warning` variant shows the connection state or a
+  registry refresh failure. While data may be stale, tiles are dimmed and controls are disabled (spec FR-012). Once
+  the connection and the current data are restored, the banner disappears and controls return by themselves (spec
   FR-013); the user does nothing.
 - **Sign-in**: one `ShadcnButton` starts the sign-in at Home Assistant's own login page, so haexhub has no input form and no
-  wrong-input state. If Home Assistant cannot be reached, `ShadcnAlert` in its `warning` variant shows the address that
-  was tried.
-- **Loading and empty**: `ShadcnSkeleton` room cards until the first complete state arrives. When Home Assistant has no
-  rooms and no entities, one line of text says so; there is no empty room card.
+  wrong-input state. If Home Assistant cannot be reached or the browser is not in a secure context, `ShadcnAlert` in its
+  `warning` variant explains the problem.
+- **Loading and empty**: `ShadcnSkeleton` room cards until the first complete state arrives. When no entities are
+  visible, one line of text says so; there is no empty room card.
 - **Destructive action**: none in v1. haexhub removes nothing from Home Assistant.
 - **Keyboard and focus**: every tile's control can be reached and operated with the keyboard; the collapse control of a
   room card too. The focus ring is `primary` (rule of haex-ui).

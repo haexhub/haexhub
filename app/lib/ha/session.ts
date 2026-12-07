@@ -11,6 +11,7 @@ export function createSession(client: HaClient) {
   const status = ref<SessionStatus>('signed-out')
   /** Set when Home Assistant could not be reached: the address that was tried. */
   const unreachableUrl = ref<string | undefined>(undefined)
+  const signInError = ref<'secure-context-required' | 'failed' | undefined>(undefined)
 
   async function enter(): Promise<void> {
     status.value = 'signing-in'
@@ -39,19 +40,21 @@ export function createSession(client: HaClient) {
   /** Starts the sign-in; with the real client this leaves the page for the Home Assistant login. */
   async function signIn(): Promise<void> {
     unreachableUrl.value = undefined
+    signInError.value = undefined
     status.value = 'signing-in'
     try {
       await client.signIn()
     } catch (error) {
       status.value = 'signed-out'
-      throw error
+      signInError.value = error instanceof Error && error.message === 'secure_context_required' ? 'secure-context-required' : 'failed'
+      return
     }
     await enter()
   }
 
   async function signOut(): Promise<void> {
-    await client.signOut()
     status.value = 'signed-out'
+    await client.signOut()
   }
 
   client.onSessionLost(() => {
@@ -62,7 +65,7 @@ export function createSession(client: HaClient) {
   const watchStatus = (listener: (status: SessionStatus) => void) =>
     watch(status, listener, { flush: 'sync' })
 
-  return { status, unreachableUrl, haUrl: client.haUrl, start, signIn, signOut, watchStatus }
+  return { status, unreachableUrl, signInError, haUrl: client.haUrl, start, signIn, signOut, watchStatus }
 }
 
 export type HaSession = ReturnType<typeof createSession>

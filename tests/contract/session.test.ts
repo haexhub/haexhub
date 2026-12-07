@@ -78,4 +78,21 @@ describe('session contract', () => {
     expect(app.home.rooms.value).toEqual([])
     expect(client.stateSubscribers).toBe(0)
   })
+
+  it('clears the visible session before waiting for remote token revocation', async () => {
+    const { client, app } = await startApp({ storedTokens: true })
+    let finishRevocation!: () => void
+    client.signOut = async () => {
+      await new Promise<void>((resolve) => {
+        finishRevocation = resolve
+      })
+      await FakeHaClient.prototype.signOut.call(client)
+    }
+
+    const signingOut = app.session.signOut()
+    expect(app.session.status.value).toBe('signed-out')
+    expect(app.home.rooms.value).toEqual([])
+    finishRevocation()
+    await signingOut
+  })
 })

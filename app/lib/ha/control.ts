@@ -9,6 +9,7 @@ import type { HaHome } from './home'
  */
 export function createEntityControl(client: HaClient, home: HaHome, connection: HaConnection) {
   const errorListeners = new Set<(reason: string) => void>()
+  const inFlight = new Set<string>()
 
   const onError = (listener: (reason: string) => void) => {
     errorListeners.add(listener)
@@ -16,15 +17,18 @@ export function createEntityControl(client: HaClient, home: HaHome, connection: 
   }
 
   async function toggle(entityId: string): Promise<void> {
-    if (connection.status.value !== 'connected') return
+    if (connection.status.value !== 'connected' || inFlight.has(entityId)) return
     const entity = home.rooms.value.flatMap((room) => room.entities).find((candidate) => candidate.entityId === entityId)
     if (!entity?.operable) return
+    inFlight.add(entityId)
     try {
       await client.callService(entity.domain, 'toggle', entity.entityId)
     } catch (error) {
       if (!(error instanceof HaServiceError || error instanceof HaUnreachableError)) throw error
       const reason = error instanceof HaServiceError ? error.reason : error.message
       for (const listener of [...errorListeners]) listener(reason)
+    } finally {
+      inFlight.delete(entityId)
     }
   }
 

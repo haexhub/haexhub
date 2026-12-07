@@ -104,7 +104,7 @@ describe('DashboardView', () => {
     state.rooms.value = []
     const wrapper = await mountSuspended(DashboardView)
     expect(wrapper.find('[data-slot="room-card"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="empty"]').text()).toBe('Home Assistant has no rooms and no entities yet.')
+    expect(wrapper.get('[data-testid="empty"]').text()).toBe('No visible entities.')
   })
 
   it('has no warning while the connection is up', async () => {
@@ -117,7 +117,7 @@ describe('DashboardView', () => {
     state.connection.value = 'reconnecting'
     const wrapper = await mountSuspended(DashboardView)
     const alert = wrapper.get('[role="alert"]')
-    expect(alert.text()).toContain('connection to Home Assistant is lost')
+    expect(alert.text()).toContain('Home Assistant connection is interrupted')
     const tiles = wrapper.findAll('[data-slot="entity-tile"]')
     expect(tiles.length).toBeGreaterThan(0)
     for (const tile of tiles) expect(tile.attributes('data-stale')).toBe('true')
