@@ -1,0 +1,7 @@
+{
+  // The tests are in none of the tsconfig files Nuxt generates. Without this file, tools that look for the nearest
+  // tsconfig of a test (the TypeScript transform of Vite, editors) climb out of the repository, and in a worktree
+  // that lies inside another checkout they load that checkout's tsconfig and fail on its missing .nuxt directory.
+  // It sets no compiler option, so the tests are transformed exactly as before.
+  "include": ["**/*"]
+}
