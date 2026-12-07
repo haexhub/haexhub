@@ -1,13 +1,22 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
+import { toast } from 'vue-sonner'
 
 import DashboardView from '~/components/dashboard/DashboardView.vue'
 import type { Room } from '~/lib/ha/types'
 
+vi.mock('vue-sonner', async (original) => ({
+  ...(await original<typeof import('vue-sonner')>()),
+  toast: { error: vi.fn() },
+}))
+
 const state = await vi.hoisted(async () => {
   const { ref } = await import('vue')
+  const errorListeners = new Set<(reason: string) => void>()
   return {
+    toggle: vi.fn(async (_entityId: string) => {}),
+    errorListeners,
     rooms: ref<unknown[]>([]),
     ready: ref(true),
     showAll: ref(false),
@@ -23,6 +32,15 @@ mockNuxtImport('useHome', () => () => ({
   registryError: state.registryError,
 }))
 mockNuxtImport('useHaConnection', () => () => ({ status: state.connection }))
+mockNuxtImport('useHaApp', () => () => ({
+  control: {
+    toggle: state.toggle,
+    onError: (listener: (reason: string) => void) => {
+      state.errorListeners.add(listener)
+      return () => state.errorListeners.delete(listener)
+    },
+  },
+}))
 
 const entity = (entityId: string, name: string, overrides: Record<string, unknown> = {}) => ({
   entityId,
@@ -43,6 +61,9 @@ const rooms = (): Room[] =>
   ] as Room[]
 
 beforeEach(() => {
+  state.toggle.mockClear()
+  state.errorListeners.clear()
+  vi.mocked(toast.error).mockClear()
   state.rooms.value = rooms()
   state.ready.value = true
   state.showAll.value = false
@@ -113,5 +134,36 @@ describe('DashboardView', () => {
     const wrapper = await mountSuspended(DashboardView)
     expect(wrapper.get('[role="alert"]').text()).toContain('could not be refreshed')
     expect(wrapper.findAll('[data-slot="room-card"]')).toHaveLength(2)
+  })
+})
+
+describe('DashboardView: operating entities', () => {
+  it('passes the control action once when the tile of a light is operated', async () => {
+    const wrapper = await mountSuspended(DashboardView)
+    await wrapper.get('[role="switch"][aria-label="Kitchen light"]').trigger('click')
+    expect(state.toggle).toHaveBeenCalledTimes(1)
+    expect(state.toggle).toHaveBeenCalledWith('light.kitchen')
+  })
+
+  it('offers no control for a read-only entity (FR-009)', async () => {
+    const wrapper = await mountSuspended(DashboardView)
+    const sensor = wrapper.findAll('[data-slot="entity-tile"]').find((tile) => tile.text().includes('Temperature'))!
+    expect(sensor.find('[role="switch"]').exists()).toBe(false)
+    await sensor.trigger('click')
+    expect(state.toggle).not.toHaveBeenCalled()
+  })
+
+  it('shows one toast with the reason Home Assistant gave when an action fails', async () => {
+    await mountSuspended(DashboardView)
+    for (const listener of state.errorListeners) listener('Entity is not controllable')
+    expect(toast.error).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(toast.error).mock.calls[0]![0]).toContain('Entity is not controllable')
+  })
+
+  it('stops listening for failed actions when the dashboard is closed', async () => {
+    const wrapper = await mountSuspended(DashboardView)
+    expect(state.errorListeners.size).toBe(1)
+    wrapper.unmount()
+    expect(state.errorListeners.size).toBe(0)
   })
 })
