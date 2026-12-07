@@ -113,13 +113,13 @@ description: "Task list for the room dashboard for Home Assistant"
 
 ### Tests for User Story 2 (write first, they must fail)
 
-- [ ] T040 [P] [US2] Write `tests/contract/control.test.ts` against the fake: `toggle` on a `light` and on a `switch` calls `call_service` with `service` `toggle` and `target.entity_id` (contract: ha-websocket); the displayed state changes only when the state event arrives (no optimistic update, FR-010); a rejected call yields an error and leaves the state unchanged; `toggle` is not sent for a `sensor`, for `unavailable`, for `unknown` or while `reconnecting`.
-- [ ] T041 [P] [US2] Extend `tests/component/DashboardView.test.ts`: operating the tile of a light emits the control action once; a read-only entity shows no control (FR-009); a failed action shows one toast with HA's reason.
+- [X] T040 [P] [US2] Write `tests/contract/control.test.ts` against the fake: `toggle` on a `light` and on a `switch` calls `call_service` with `service` `toggle` and `target.entity_id` (contract: ha-websocket); the displayed state changes only when the state event arrives (no optimistic update, FR-010); a rejected call yields an error and leaves the state unchanged; `toggle` is not sent for a `sensor`, for `unavailable`, for `unknown` or while `reconnecting`.
+- [X] T041 [P] [US2] Extend `tests/component/DashboardView.test.ts`: operating the tile of a light emits the control action once; a read-only entity shows no control (FR-009); a failed action shows one toast with HA's reason.
 
 ### Implementation for User Story 2
 
-- [ ] T042 [US2] Implement `app/composables/useEntityControl.ts`: `toggle(entityId)` checks `operable.ts`, calls `callService`, and on an error shows one toast through the haex-ui Toaster with the reason HA gave. Makes T040 pass. Depends on T022, T033, T040.
-- [ ] T043 [US2] Wire the `UiEntityTile` `toggle` event in `app/components/dashboard/DashboardView.vue` to `useEntityControl`. Makes T041 pass. Depends on T037, T041, T042.
+- [X] T042 [US2] Implement `app/composables/useEntityControl.ts`: `toggle(entityId)` checks `operable.ts`, calls `callService`, and on an error shows one toast through the haex-ui Toaster with the reason HA gave. Makes T040 pass. Depends on T022, T033, T040.
+- [X] T043 [US2] Wire the `UiEntityTile` `toggle` event in `app/components/dashboard/DashboardView.vue` to `useEntityControl`. Makes T041 pass. Depends on T037, T041, T042.
 
 **Checkpoint**: User Stories 1 and 2 work independently.
 
@@ -143,7 +143,7 @@ description: "Task list for the room dashboard for Home Assistant"
 - [X] T048 [P] [US3] Implement `docker/default.conf.template`: serves the static files on port 8080 as a single-page app (fallback to `index.html`); sends `Content-Security-Policy` with `default-src 'self'`, `frame-ancestors 'none'` and `connect-src ${HAEXHUB_CSP_CONNECT}`; no caching for `config.json`. Script and style sources are checked against the generated Nuxt output in T052 (inline script or style would need a hash or nonce, not `'unsafe-inline'`). The base image runs without root (research R7, R9).
 - [X] T049 [US3] Implement `docker/Dockerfile`: a build stage from the haex-space Dockerfile (`node:22-alpine`, `corepack enable`, `pnpm install --frozen-lockfile`, `pnpm generate`) taken from `haex-space/haex-space` at commit `7bcf85a392d83bc4040203519a359b0d30e46ecb`, `Dockerfile`, and a runtime stage on a pinned `nginxinc/nginx-unprivileged` image that copies `.output/public`, `docker/default.conf.template` and `docker/entrypoint.sh`, runs as a non-root user and holds no secret. Depends on T047 and T048.
 - [X] T050 [US3] Add the `haexhub` service to `compose.yaml`: built from `docker/Dockerfile`, port `${HAEXHUB_PORT:-8124}:8080`, environment `HAEXHUB_HA_URL`, no volumes; document the variables `TZ`, `HAEXHUB_PORT`, `HAEXHUB_HA_URL` in comments (contract: delivery). Depends on T049.
-- [ ] T051 [US3] Add the link to the HA interface in `app/layouts/default.vue` header using `UiButtonOpenExternal`, pointing at the configured `haUrl` (FR-017). Depends on T024 and T038.
+- [X] T051 [US3] Add the link to the HA interface in `app/layouts/default.vue` header using `UiButtonOpenExternal`, pointing at the configured `haUrl` (FR-017). Depends on T024 and T038.
 - [ ] T052 [US3] Run quickstart S1 and S5 and `pnpm test:e2e`; record the results in `specs/001-ha-room-dashboard/quickstart.md` ("Result" column), including the time from `docker compose up -d` to the sign-in screen (SC-005: at most 5 minutes, not counting the image download). Depends on T045, T046, T050, T051.
 
 **Checkpoint**: All three user stories work independently; the delivery runs end to end.
@@ -152,8 +152,8 @@ description: "Task list for the room dashboard for Home Assistant"
 
 ## Phase 6: Polish and cross-cutting concerns
 
-- [ ] T053 [P] Write `README.md` at the repository root: what haexhub is, `docker compose up -d`, the first-run note (HA onboarding at port 8123 first, then sign in at port 8124), the variables, and how to develop (Nix dev shell, `pnpm dev`, `pnpm test`).
-- [ ] T054 [P] Update `DESIGN.md` section 9 "Checks" to the real `pnpm check:design` result of T009 and section 4 to match the final component paths.
+- [X] T053 [P] Write `README.md` at the repository root: what haexhub is, `docker compose up -d`, the first-run note (HA onboarding at port 8123 first, then sign in at port 8124), the variables, and how to develop (Nix dev shell, `pnpm dev`, `pnpm test`).
+- [X] T054 [P] Update `DESIGN.md` section 9 "Checks" to the real `pnpm check:design` result of T009 and section 4 to match the final component paths.
 - [ ] T055 Run `pnpm check:design`, `pnpm test`, `pnpm test:contract`, `pnpm test:e2e` and `python3 .code-checks/check.py`; fix findings without adding an exception, and report what was run and what was unavailable.
 - [ ] T056 Run `/speckit-analyze` for cross-artifact consistency before the pull request.
 - [ ] T057 Open the pull request from `001-ha-room-dashboard` to `main` (rebase-merge or merge commit with a Conventional Commits subject; no squash).

@@ -4,6 +4,7 @@ import { NO_ROOM_ID } from '~/lib/ha/types'
 const { t } = useI18n()
 const { rooms, ready, showAll, registryError } = useHome()
 const { status } = useHaConnection()
+const { toggle } = useEntityControl()
 
 /** While the connection is lost every shown state may be out of date and no control is offered (FR-012). */
 const stale = computed(() => status.value === 'reconnecting')
@@ -44,6 +45,7 @@ const roomTitle = (id: string, name: string) => (id === NO_ROOM_ID ? t('dashboar
           :operable="entity.operable && !stale"
           :on="entity.state === 'on'"
           :stale="stale"
+          @toggle="toggle(entity.entityId)"
         />
       </UiRoomCard>
     </div>

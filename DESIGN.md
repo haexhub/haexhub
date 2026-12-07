@@ -59,12 +59,12 @@ and the data stay in haexhub.
 | Component | Use it for | Variants | States and behaviour | Path |
 | --------- | ---------- | -------- | -------------------- | ---- |
 | `ShadcnCard` | The room card | default | Header holds the room name and the collapse control. | `components/shadcn/card/index.vue` |
-| `ShadcnSwitch` | Switching a light or a switch on and off | default | On is `primary`. Disabled when the entity is read-only, `unavailable`, `unknown` or the connection is lost. | `components/shadcn/switch/index.vue` |
+| `ShadcnSwitch` | Switching a light or a switch on and off | default | On is `primary`. Offered only for an entity that can be operated; absent for a read-only entity, `unavailable`, `unknown` and while the connection is lost. Also the "Show all entities" switch of the toolbar. | `components/shadcn/switch/index.vue` |
 | `ShadcnBadge` | The state text of a read-only entity (sensor value, `unavailable`) | default, secondary | Neutral; never carries a status colour. | `components/shadcn/badge/index.vue` |
 | `ShadcnSkeleton` | Loading the first snapshot | default | Shown in place of room cards until the first complete state arrives. | `components/shadcn/skeleton/Skeleton.vue` |
 | `ShadcnSonner` (Toaster) | The error of an action (section 6) | default | One toast per failed action, with the reason from Home Assistant. | `components/shadcn/sonner/Toaster.vue` |
 | `ShadcnButton` | Every action that is not a switch (retry, expand all) | default, secondary, outline, ghost | Rules of haex-ui; one main action per view. | `components/shadcn/button/Button.vue` |
-| `UiEntityTile` | One entity: name, state, and the control if it is operable | operable, read-only, unavailable | Operable: the whole tile toggles and shows `primary` when on. Read-only: no control. Unavailable or unknown: muted, control disabled. Any kind not yet known renders as read-only name plus state (spec FR-011). | `components/ui/entity-tile/index.vue` of `@haex-space/ui` |
+| `UiEntityTile` | One entity: name, state, and the control if it is operable | operable, read-only, unavailable | Operable: the whole tile toggles and shows `primary` when on. Read-only: no control. Unavailable, unknown or while the connection is lost: no control is offered; the state shows as a muted badge, and while the connection is lost the tile is dimmed. Any kind not yet known renders as read-only name plus state (spec FR-011). | `components/ui/entity-tile/index.vue` of `@haex-space/ui` |
 | `UiRoomCard` | One room (or the derived "No room" section) with its tiles | room, no-room | Collapsible, expanded by default. The header shows the entity count. A room without entities is not shown. | `components/ui/room-card/index.vue` of `@haex-space/ui` |
 | `ShadcnAlert` | The loss of the connection to Home Assistant | default, `warning` | Non-modal, stays until the cause is gone; the connection banner is this alert in the `warning` variant, not a component of its own. Section 6. | `components/shadcn/alert/index.vue` of `@haex-space/ui` |
 | `ShadcnCollapsible` | Collapsing and expanding the content of a `UiRoomCard` | default | Keyboard operable; expanded by default in `UiRoomCard`. | `components/shadcn/collapsible/` of `@haex-space/ui` |
@@ -134,6 +134,7 @@ None. (A place that must hold its own colours is declared in `design-check.confi
 
 ## 9. Checks
 
-`pnpm check:design`, the design check of haex-ui (colour literals, palette classes, arbitrary colours, old neutral
-classes), as soon as haexhub has a package with interface code. Until then: none. The rule that most needs a check of
-its own is "a tile never shows a status colour for an entity state".
+`pnpm check:design` runs the design check of haex-ui (colour literals, palette classes, arbitrary colours, old neutral
+classes) over `app/`, `public/` and `docker/`; `design-check.config.json` at the root configures it and names the theme
+file of the installed layer. It must report no finding. The rule "a tile never shows a status colour for an entity
+state" is held by the component tests of `UiEntityTile` in haex-ui and by `tests/component/DashboardView.test.ts`.
