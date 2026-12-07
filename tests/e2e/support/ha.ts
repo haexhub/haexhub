@@ -2,13 +2,12 @@
  * Talks to the Home Assistant of the compose stack the way an administrator would, to prepare test data and to
  * change what the dashboard must follow. Used by the end-to-end tests only.
  */
-import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { compose, e2ePorts } from './stack'
 
-export const HA_URL = process.env.HAEXHUB_E2E_HA_URL ?? 'http://localhost:8123'
-export const HUB_URL = process.env.HAEXHUB_URL ?? 'http://localhost:8124'
+const { haPort, hubPort } = e2ePorts()
+export const HA_URL = `http://localhost:${haPort}`
+export const HUB_URL = `http://localhost:${hubPort}`
 const CLIENT_ID = `${HUB_URL}/`
-const CREDENTIALS_FILE = '.e2e/credentials.json'
 
 export interface Credentials {
   admin: string
@@ -16,16 +15,14 @@ export interface Credentials {
   password: string
 }
 
-/** Fixed test usernames; the generated password is kept in the ignored `.e2e/` folder between Playwright runs. */
+/**
+ * Fixed test usernames and the password of this run. The password is made by the global setup for the stack it
+ * starts and handed to the workers through the environment; nothing of it is stored.
+ */
 export function credentials(): Credentials {
-  if (process.env.HAEXHUB_E2E_PASSWORD) {
-    return { admin: 'admin', viewer: 'viewer', password: process.env.HAEXHUB_E2E_PASSWORD }
-  }
-  if (existsSync(CREDENTIALS_FILE)) return JSON.parse(readFileSync(CREDENTIALS_FILE, 'utf8')) as Credentials
-  const made = { admin: 'admin', viewer: 'viewer', password: `E2e-${crypto.randomUUID()}` }
-  mkdirSync('.e2e', { recursive: true })
-  writeFileSync(CREDENTIALS_FILE, JSON.stringify(made))
-  return made
+  const password = process.env.HAEXHUB_E2E_PASSWORD
+  if (!password) throw new Error('HAEXHUB_E2E_PASSWORD is missing: the global setup makes it for the stack it starts.')
+  return { admin: 'admin', viewer: 'viewer', password }
 }
 
 const json = (body: unknown) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -137,10 +134,10 @@ async function ensureUsers(): Promise<void> {
 
 /** The demo integration brings lights, switches, devices and entities in every category. */
 async function ensureDemo(): Promise<void> {
-  const config = execFileSync('docker', ['exec', 'homeassistant', 'cat', '/config/configuration.yaml'], { encoding: 'utf8' })
+  const config = compose(['exec', '-T', 'homeassistant', 'cat', '/config/configuration.yaml'])
   if (/^demo:/m.test(config)) return
-  execFileSync('docker', ['exec', 'homeassistant', 'sh', '-c', 'printf "\\ndemo:\\n" >> /config/configuration.yaml'])
-  execFileSync('docker', ['restart', 'homeassistant'])
+  compose(['exec', '-T', 'homeassistant', 'sh', '-c', 'printf "\\ndemo:\\n" >> /config/configuration.yaml'])
+  compose(['restart', 'homeassistant'])
   await new Promise((resolve) => setTimeout(resolve, 5000))
   await waitForHa()
 }
@@ -158,10 +155,16 @@ async function ensureHome(): Promise<void> {
       entities = await socket.call({ type: 'config/entity_registry/list' })
       if (!entities.some((e) => e.entity_id === 'light.kitchen_lights')) await new Promise((resolve) => setTimeout(resolve, 2000))
     }
+    const areas = await socket.call<Array<{ area_id: string; name: string }>>({ type: 'config/area_registry/list' })
+    const areaOf = async (name: string): Promise<string> =>
+      areas.find((area) => area.name === name)?.area_id ??
+      (await socket.call<{ area_id: string }>({ type: 'config/area_registry/create', name })).area_id
+    const kitchen = await areaOf(ROOMS.kitchen)
+    const living = await areaOf(ROOMS.living)
     const deviceOf = (entityId: string) => entities.find((e) => e.entity_id === entityId)!.device_id!
-    await socket.call({ type: 'config/device_registry/update', device_id: deviceOf('light.kitchen_lights'), area_id: 'kitchen' })
-    await socket.call({ type: 'config/device_registry/update', device_id: deviceOf('light.living_room_rgbww_lights'), area_id: 'living_room' })
-    await socket.call({ type: 'config/device_registry/update', device_id: deviceOf('switch.decorative_lights'), area_id: 'living_room' })
+    await socket.call({ type: 'config/device_registry/update', device_id: deviceOf('light.kitchen_lights'), area_id: kitchen })
+    await socket.call({ type: 'config/device_registry/update', device_id: deviceOf('light.living_room_rgbww_lights'), area_id: living })
+    await socket.call({ type: 'config/device_registry/update', device_id: deviceOf('switch.decorative_lights'), area_id: living })
     await socket.call({ type: 'config/entity_registry/update', entity_id: 'light.bed_light', hidden_by: 'user' })
 
     const have = new Set(entities.map((e) => e.entity_id))

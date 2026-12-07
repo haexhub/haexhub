@@ -12,6 +12,8 @@
     "test": "vitest run",
     "test:contract": "vitest run --project contract",
     "test:e2e": "playwright test",
+    "test:e2e:official": "HAEXHUB_E2E_HA=official playwright test",
+    "test:e2e:all": "pnpm test:e2e && pnpm test:e2e:official",
     "check:design": "node node_modules/@haex-space/ui/scripts/check-design.js"
   },
   "dependencies": {
@@ -36,7 +38,7 @@
   "devDependencies": {
     "@haex-space/ui": "github:haex-space/haextension#93f224e306332a6c9da42c98334a8e46f9e7a991&path:/packages/haex-ui",
     "@nuxt/test-utils": "^4.4.0",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "1.64.1",
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^31.0.1",
     "typescript": "^6.0.3",

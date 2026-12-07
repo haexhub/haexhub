@@ -1,8 +1,7 @@
-import { execFileSync } from 'node:child_process'
-
 import { expect, test } from '@playwright/test'
 
 import { credentials, entityState, setLight, waitForHa } from './support/ha'
+import { compose } from './support/stack'
 import { signIn } from './support/signIn'
 
 const tile = (page: import('@playwright/test').Page, name: string) =>
@@ -67,14 +66,14 @@ test.describe('dashboard', () => {
   })
 
   test('warns while Home Assistant is down and removes the warning within 10 seconds of its return', async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop', 'stops the shared Home Assistant once')
+    test.skip(info.project.name !== 'desktop', 'stops the Home Assistant of this run once')
     test.setTimeout(240_000)
-    execFileSync('docker', ['stop', 'homeassistant'])
+    compose(['stop', 'homeassistant'])
     try {
       await expect(page.getByRole('alert')).toContainText('Home Assistant connection is interrupted', { timeout: 30_000 })
       await expect(page.locator('[data-slot="entity-tile"][data-stale="true"]').first()).toBeVisible()
     } finally {
-      execFileSync('docker', ['start', 'homeassistant'])
+      compose(['start', 'homeassistant'])
     }
     await waitForHa()
     await expect(page.getByRole('alert')).toHaveCount(0, { timeout: 10_000 })

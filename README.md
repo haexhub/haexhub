@@ -62,14 +62,18 @@ pnpm install
 pnpm dev               # the page on http://localhost:3000; set the Home Assistant address in public/config.json
 pnpm test              # unit, contract and component tests (no network)
 pnpm check:design      # colours only through the tokens of haex-ui
-docker compose up -d   # then: pnpm test:e2e
+pnpm test:e2e         # needs Docker only; starts a Home Assistant and a haexhub of its own
 ```
 
-The end-to-end tests (`pnpm test:e2e`) need the compose stack and a throwaway Home Assistant volume. Setup uses the
-fixed usernames `admin` and `viewer` with one shared password; `HAEXHUB_E2E_PASSWORD` supplies that password, not a
-username. Existing test accounts must therefore be named `admin` and `viewer`. The tests persistently change entity assignments,
-add 200 helpers, write `demo:` to `configuration.yaml`, and restart Home Assistant. The generated password is kept in
-the ignored `.e2e/` directory so it survives Playwright cleanup between runs. One test stops and restarts Home
-Assistant, and another runs `docker compose down` and `up`.
+The end-to-end tests start their own stack, so they need Docker and nothing running beforehand. It is the shipped
+`compose.yaml` plus `tests/e2e/compose.e2e.yaml`, under the compose project `haexhub-e2e`, on the ports 18123
+(Home Assistant) and 18124 (haexhub) with a fresh volume. It does not touch a stack you run yourself, and it is thrown
+away with its volume when the run ends (`HAEXHUB_E2E_KEEP=1` keeps it for a look). Setup onboards the accounts `admin`
+and `viewer` with a password made for the run, adds the demo integration, two rooms and 200 helpers, and restarts
+Home Assistant. One test stops and restarts Home Assistant, and another runs `docker compose down` and `up`.
+
+`pnpm test:e2e` runs against the image of `compose.yaml` (LinuxServer.io). `pnpm test:e2e:official` runs the same tests
+against the official image `ghcr.io/home-assistant/home-assistant`, pinned in `tests/e2e/support/stack.ts` to the same
+release; `pnpm test:e2e:all` runs both. Other ports: `HAEXHUB_E2E_HA_PORT`, `HAEXHUB_E2E_HUB_PORT`.
 
 Specs, plan and tasks are in `specs/001-ha-room-dashboard/`; the design rules are in `DESIGN.md`.

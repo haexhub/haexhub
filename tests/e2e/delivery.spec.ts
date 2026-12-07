@@ -1,8 +1,7 @@
-import { execFileSync } from 'node:child_process'
-
 import { expect, test } from '@playwright/test'
 
 import { adminSocket, credentials, HA_URL, login, waitForHa } from './support/ha'
+import { compose } from './support/stack'
 
 test.describe('delivery', () => {
   test.beforeEach(({}, info) => {
@@ -47,12 +46,12 @@ test.describe('delivery', () => {
     const before = await areaNames()
     expect(before).toContain('Kitchen')
 
-    execFileSync('docker', ['compose', 'down'], { stdio: 'inherit' })
-    execFileSync('docker', ['compose', 'up', '-d'], { stdio: 'inherit' })
+    compose(['down'], { stdio: 'inherit' }) // without --volumes: the volume is what must survive
+    compose(['up', '-d'], { stdio: 'inherit' })
     await waitForHa()
     expect(await areaNames()).toEqual(before)
 
-    execFileSync('docker', ['compose', 'up', '-d', '--build', '--force-recreate', '--no-deps', 'haexhub'], { stdio: 'inherit' })
+    compose(['up', '-d', '--build', '--force-recreate', '--no-deps', 'haexhub'], { stdio: 'inherit' })
     expect(await areaNames()).toEqual(before)
   })
 })
