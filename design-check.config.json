@@ -1,0 +1,6 @@
+{
+  "themeFile": "node_modules/@haex-space/ui/assets/css/theme.css",
+  "migration": false,
+  "include": ["app/**", "public/**", "docker/**"],
+  "exceptions": []
+}
