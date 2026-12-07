@@ -43,6 +43,15 @@ describe('resolveStack', () => {
     expect(stack.composeArgs).toEqual(['compose', '-p', 'haexhub-e2e', '-f', 'compose.yaml', '-f', 'tests/e2e/compose.e2e.yaml'])
   })
 
+  it('uses the project identity supplied by the Playwright run for all Compose resources', () => {
+    const stack = resolveStack({ HAEXHUB_E2E_PROJECT: 'haexhub-e2e-test-run' }, shipped)
+    expect(stack.project).toBe('haexhub-e2e-test-run')
+    expect(stack.composeArgs).toContain('haexhub-e2e-test-run')
+    expect(stack.composeEnv).toMatchObject({
+      HAEXHUB_E2E_CONTAINER_PREFIX: 'haexhub-e2e-test-run',
+    })
+  })
+
   it('hands the compose files the values they need and nothing of the surrounding environment that decides the stack', () => {
     const stack = resolveStack({ HAEXHUB_PORT: '9999', HAEXHUB_HA_URL: 'http://elsewhere:8123' }, shipped)
     expect(stack.composeEnv).toMatchObject({

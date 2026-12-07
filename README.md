@@ -65,12 +65,13 @@ pnpm check:design      # colours only through the tokens of haex-ui
 pnpm test:e2e         # needs Docker only; starts a Home Assistant and a haexhub of its own
 ```
 
-The end-to-end tests start their own stack, so they need Docker and nothing running beforehand. It is the shipped
-`compose.yaml` plus `tests/e2e/compose.e2e.yaml`, under the compose project `haexhub-e2e`, on the ports 18123
-(Home Assistant) and 18124 (haexhub) with a fresh volume. It does not touch a stack you run yourself, and it is thrown
-away with its volume when the run ends (`HAEXHUB_E2E_KEEP=1` keeps it for a look). Setup onboards the accounts `admin`
-and `viewer` with a password made for the run, adds the demo integration, two rooms and 200 helpers, and restarts
-Home Assistant. One test stops and restarts Home Assistant, and another runs `docker compose down` and `up`.
+The end-to-end tests start their own stack and need Docker. Each run gets its own Compose project and container names,
+so runs cannot remove each other's stack or volume. Ports 18123 (Home Assistant) and 18124 (haexhub) are used by
+default; set `HAEXHUB_E2E_HA_PORT` and `HAEXHUB_E2E_HUB_PORT` to different ports to run tests at the same time.
+The stack and volume are removed when the run ends; the generated project name is printed at startup. Setup onboards
+the accounts `admin` and `viewer` with a password made for the run, adds the demo integration, two rooms and 200
+helpers, and restarts Home Assistant. One test stops and restarts Home Assistant, and another runs
+`docker compose down` and `up`.
 
 `pnpm test:e2e` runs against the image of `compose.yaml` (LinuxServer.io). `pnpm test:e2e:official` runs the same tests
 against the official image `ghcr.io/home-assistant/home-assistant`, pinned in `tests/e2e/support/stack.ts` to the same

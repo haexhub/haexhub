@@ -1,12 +1,12 @@
 # Turns the shipped compose.yaml into a stack that can run beside one the person uses: its own container names,
 # no host network, its own ports and the Home Assistant image chosen by tests/e2e/support/stack.ts.
-# Used only by the end-to-end tests, under the compose project "haexhub-e2e", and thrown away with its volume.
+# Used only by the end-to-end tests, under a unique compose project per run.
 services:
   homeassistant:
     image: ${HAEXHUB_E2E_HA_IMAGE:?set by tests/e2e/support/stack.ts}
-    container_name: haexhub-e2e-homeassistant
+    container_name: ${HAEXHUB_E2E_CONTAINER_PREFIX:?set by tests/e2e/support/stack.ts}-homeassistant
     network_mode: !reset null
     ports:
       - "${HAEXHUB_E2E_HA_PORT:?set by tests/e2e/support/stack.ts}:8123"
   haexhub:
-    container_name: haexhub-e2e-haexhub
+    container_name: ${HAEXHUB_E2E_CONTAINER_PREFIX:?set by tests/e2e/support/stack.ts}-haexhub

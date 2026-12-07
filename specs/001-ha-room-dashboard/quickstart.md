@@ -67,11 +67,13 @@ pnpm test:e2e:all    # the same against the LinuxServer.io and the official Home
 pnpm check:design    # the design check of haex-ui
 ```
 
-The end-to-end tests start their own stack under the compose project `haexhub-e2e` (ports 18123 and 18124, a fresh
-volume that is removed when the run ends) and never touch a stack that is already running. Setup onboards `admin` and
-`viewer` with a password made for the run, adds the demo integration, two rooms and 200 helpers, and restarts Home
-Assistant. One test also stops and restarts it, and another runs `docker compose down` and `up`. The run is repeated
-with `pnpm test:e2e:official` against the official Home Assistant image.
+Each end-to-end run gets its own Compose project and container names, so runs cannot remove each other's stack or
+volume. They use ports 18123 and 18124 by default; set `HAEXHUB_E2E_HA_PORT` and `HAEXHUB_E2E_HUB_PORT` to different
+ports to run them at the same time. The stack and volume are removed when the run ends; the generated project name is
+printed at startup. Setup onboards `admin` and `viewer` with a password made for the run, adds the demo integration,
+two rooms and 200 helpers, and restarts Home Assistant. One test also stops and restarts it, and another runs
+`docker compose down` and `up`. The run is repeated with `pnpm test:e2e:official` against the official Home Assistant
+image.
 
 ## Results of the end-to-end run
 

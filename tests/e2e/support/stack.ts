@@ -50,6 +50,7 @@ export function resolveStack(env: Env, shippedHaImage: string): Stack {
   const variant = requested as HaVariant
   const haImage = variant === 'official' ? OFFICIAL_HA_IMAGE : shippedHaImage
   const { haPort, hubPort } = e2ePorts(env)
+  const project = env.HAEXHUB_E2E_PROJECT ?? E2E_PROJECT
   const haUrl = `http://localhost:${haPort}`
   return {
     variant,
@@ -58,13 +59,14 @@ export function resolveStack(env: Env, shippedHaImage: string): Stack {
     hubPort,
     haUrl,
     hubUrl: `http://localhost:${hubPort}`,
-    project: E2E_PROJECT,
-    composeArgs: ['compose', '-p', E2E_PROJECT, '-f', 'compose.yaml', '-f', 'tests/e2e/compose.e2e.yaml'],
+    project,
+    composeArgs: ['compose', '-p', project, '-f', 'compose.yaml', '-f', 'tests/e2e/compose.e2e.yaml'],
     composeEnv: {
       HAEXHUB_PORT: String(hubPort),
       HAEXHUB_HA_URL: haUrl,
       HAEXHUB_E2E_HA_IMAGE: haImage,
       HAEXHUB_E2E_HA_PORT: String(haPort),
+      HAEXHUB_E2E_CONTAINER_PREFIX: project,
     },
   }
 }
@@ -93,13 +95,19 @@ export function compose(args: string[], options: { stdio?: 'inherit' | 'pipe' } 
   })
 }
 
-/** Builds and starts a fresh stack and returns the function that throws it away (kept for a look with `HAEXHUB_E2E_KEEP=1`). */
+/** Builds and starts a fresh stack and returns the function that removes it. */
 export function startStack(): () => void {
   const clear = () => compose(['down', '--volumes', '--remove-orphans'])
-  clear() // what a run that was killed left behind
-  compose(['up', '-d', '--build'])
-  return () => {
-    if (process.env.HAEXHUB_E2E_KEEP) return
-    clear()
+  try {
+    compose(['up', '-d', '--build'])
+  } catch (error) {
+    try {
+      clear()
+    } catch {
+      // Preserve the startup error; Compose can fail again while removing partial resources.
+    }
+    throw error
   }
+
+  return clear
 }
