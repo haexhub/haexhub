@@ -2,8 +2,8 @@
 # Writes config.json from HAEXHUB_HA_URL and derives the connect-src of the content-security policy,
 # the script-src of the policy, then hands over to the nginx image's own entrypoint (specs/001-ha-room-dashboard/contracts/runtime-config.md).
 #
-# Only an absolute http(s) address without a path is accepted. Anything else is ignored with a warning, so
-# that the value can neither break config.json nor widen the policy.
+# Only an http(s) DNS hostname without a path is accepted (127.0.0.1 is allowed for local development).
+# Anything else is ignored with a warning, so the value cannot break config.json or widen the policy.
 set -eu
 
 WEB_ROOT="${HAEXHUB_WEB_ROOT:-/usr/share/nginx/html}"
@@ -13,11 +13,39 @@ ha_url=""
 requested="${HAEXHUB_HA_URL:-}"
 if [ -n "$requested" ]; then
   candidate="${requested%/}"
+  if printf '%s' "$candidate" | grep -q '://'; then
+    scheme="$(printf '%s' "${candidate%%://*}" | tr '[:upper:]' '[:lower:]')"
+    candidate="$scheme://${candidate#*://}"
+  fi
   stray="$(printf '%s' "$candidate" | tr -d 'A-Za-z0-9.:/[]-')"
-  if [ -z "$stray" ] && printf '%s' "$candidate" | grep -Eq '^https?://([A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(:[0-9]{1,5})?$'; then
+  if [ -z "$stray" ] && printf '%s' "$candidate" | grep -Eq '^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$'; then
+    authority="${candidate#*://}"
+    port="${authority##*:}"
+    host="$authority"
+    case "$authority" in
+      *:*)
+        host="${authority%:*}"
+        if [ "$port" -lt 1 ] || [ "$port" -gt 65535 ]; then
+          candidate=""
+        fi
+        ;;
+    esac
+    case "$host" in
+      127.0.0.1) ;;
+      *[!0-9.]* )
+        case "$host" in
+          0[xX]*) candidate="" ;;
+        esac
+        ;;
+      *) candidate="" ;;
+    esac
+  else
+    candidate=""
+  fi
+  if [ -n "$candidate" ]; then
     ha_url="$candidate"
   else
-    echo "haexhub: HAEXHUB_HA_URL is not an http(s) address without a path; ignoring it." >&2
+    echo "haexhub: HAEXHUB_HA_URL must be an http(s) hostname without a path and with a valid port; use a DNS hostname instead of an IP literal. Ignoring it." >&2
   fi
 fi
 

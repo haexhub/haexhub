@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 export const HA_URL = process.env.HAEXHUB_E2E_HA_URL ?? 'http://localhost:8123'
 export const HUB_URL = process.env.HAEXHUB_URL ?? 'http://localhost:8124'
 const CLIENT_ID = `${HUB_URL}/`
-const CREDENTIALS_FILE = 'test-results/e2e-credentials.json'
+const CREDENTIALS_FILE = '.e2e/credentials.json'
 
 export interface Credentials {
   admin: string
@@ -16,14 +16,14 @@ export interface Credentials {
   password: string
 }
 
-/** The test users. The password is made once per checkout and kept in the ignored `test-results/` folder. */
+/** Fixed test usernames; the generated password is kept in the ignored `.e2e/` folder between Playwright runs. */
 export function credentials(): Credentials {
   if (process.env.HAEXHUB_E2E_PASSWORD) {
     return { admin: 'admin', viewer: 'viewer', password: process.env.HAEXHUB_E2E_PASSWORD }
   }
   if (existsSync(CREDENTIALS_FILE)) return JSON.parse(readFileSync(CREDENTIALS_FILE, 'utf8')) as Credentials
   const made = { admin: 'admin', viewer: 'viewer', password: `E2e-${crypto.randomUUID()}` }
-  mkdirSync('test-results', { recursive: true })
+  mkdirSync('.e2e', { recursive: true })
   writeFileSync(CREDENTIALS_FILE, JSON.stringify(made))
   return made
 }
@@ -82,14 +82,23 @@ export async function adminSocket(accessToken: string): Promise<AdminSocket> {
         pending.delete(message.id)
       }
     }
-    socket.onerror = () => reject(new Error('socket error'))
+    socket.onerror = socket.onclose = () => {
+      for (const finish of pending.values()) finish({ success: false, result: null, error: 'socket closed' })
+      pending.clear()
+      reject(new Error('socket closed before authentication completed'))
+    }
   })
   return {
     call: <T>(message: Record<string, unknown>) =>
       new Promise<T>((resolve, reject) => {
         const id = ++nextId
         pending.set(id, (answer) => (answer.success ? resolve(answer.result as T) : reject(new Error(JSON.stringify(answer.error)))))
-        socket.send(JSON.stringify({ id, ...message }))
+        try {
+          socket.send(JSON.stringify({ id, ...message }))
+        } catch (error) {
+          pending.delete(id)
+          reject(error)
+        }
       }),
     close: () => socket.close(),
   }
@@ -104,10 +113,22 @@ async function ensureUsers(): Promise<void> {
   }
   const socket = await adminSocket(await login(admin, password))
   try {
-    const users = await socket.call<Array<{ username: string | null; name: string }>>({ type: 'config/auth/list' })
-    if (!users.some((user) => user.name === 'Viewer')) {
+    const users = await socket.call<Array<{
+      id: string
+      username: string | null
+      name: string
+      credentials: Array<{ type: string }>
+    }>>({ type: 'config/auth/list' })
+    let viewerUser = users.find((user) => user.name === 'Viewer')
+    if (!viewerUser) {
       const created = await socket.call<{ user: { id: string } }>({ type: 'config/auth/create', name: 'Viewer', group_ids: ['system-users'] })
-      await socket.call({ type: 'config/auth_provider/homeassistant/create', user_id: created.user.id, username: viewer, password })
+      viewerUser = { id: created.user.id, username: null, name: 'Viewer', credentials: [] }
+    }
+    if (viewerUser.username && viewerUser.username !== viewer) {
+      throw new Error(`The existing Viewer account uses username ${viewerUser.username}; the E2E user must be ${viewer}.`)
+    }
+    if (!viewerUser.credentials.some((credential) => credential.type === 'homeassistant')) {
+      await socket.call({ type: 'config/auth_provider/homeassistant/create', user_id: viewerUser.id, username: viewer, password })
     }
   } finally {
     socket.close()

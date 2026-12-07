@@ -132,6 +132,14 @@ describe('normalize: hidden and disabled entities (FR-021)', () => {
     expect(rooms).toEqual([])
   })
 
+  it('returns no visible rooms when all current entities are hidden', () => {
+    const rooms = normalize(inputOf({
+      states: { 'sensor.cfg': state('sensor.cfg', '1', 'Cfg') },
+      entityRegistry: { entity_categories: { '0': 'config' }, entities: [{ ei: 'sensor.cfg', ec: 0 }] },
+    }))
+    expect(rooms).toEqual([])
+  })
+
   it('shows them, flagged hidden, while "Show all entities" is on', () => {
     const rooms = normalize(inputOf({ showAll: true }))
     const all = rooms.flatMap((r) => r.entities)

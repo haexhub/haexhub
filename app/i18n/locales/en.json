@@ -1,16 +1,18 @@
 {
   "signIn": {
     "button": "Sign in with Home Assistant",
-    "unreachable": "Home Assistant cannot be reached at {url}."
+    "unreachable": "Home Assistant cannot be reached at {url}.",
+    "secure-context-required": "For secure sign-in, open haexhub and Home Assistant over HTTPS. localhost also works over HTTP.",
+    "failed": "Sign-in could not be started."
   },
   "dashboard": {
     "showAll": "Show all entities",
     "noRoom": "No room",
-    "empty": "Home Assistant has no rooms and no entities yet.",
+    "empty": "No visible entities.",
     "entityCount": "{count} entities"
   },
   "connection": {
-    "lost": "The connection to Home Assistant is lost. Showing the last known state; trying to reconnect.",
+    "lost": "The Home Assistant connection is interrupted or data is still updating. Showing the last known state.",
     "registryError": "Some data from Home Assistant could not be refreshed. Showing the last known data."
   },
   "action": {

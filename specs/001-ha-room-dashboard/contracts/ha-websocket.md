@@ -4,7 +4,7 @@ haexhub only consumes interfaces that Home Assistant provides. It adds none and 
 
 | Purpose | Interface | Direction | Notes |
 | ------- | --------- | --------- | ----- |
-| Sign in | `GET <ha>/auth/authorize` with `client_id`, `redirect_uri`, `state`, `code_challenge`, `code_challenge_method=S256` | browser → HA | `client_id` is the haexhub origin; `redirect_uri` has the same host and port. |
+| Sign in | `GET <ha>/auth/authorize` with `client_id`, `redirect_uri`, `state`, `code_challenge`, `code_challenge_method=S256` | browser → HA | Requires a secure browser context (HTTPS, or localhost); haexhub blocks sign-in on an insecure LAN origin rather than falling back without PKCE. `client_id` is the haexhub origin; `redirect_uri` has the same host and port. |
 | Get tokens | `POST <ha>/auth/token`, form-encoded, grant `authorization_code` or `refresh_token` | browser → HA | Done by the library. Cross-origin acceptance is verified (Q2). |
 | Authenticate the socket | WebSocket `<ha>/api/websocket`: `auth_required` → `auth` with `access_token` → `auth_ok` / `auth_invalid` | both | `auth_invalid` means the session is gone: sign out (data-model Session). |
 | States | `subscribe_entities` | haexhub → HA, then events `a` / `c` / `r` | Through the library. |

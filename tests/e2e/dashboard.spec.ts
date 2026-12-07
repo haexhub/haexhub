@@ -2,14 +2,15 @@ import { execFileSync } from 'node:child_process'
 
 import { expect, test } from '@playwright/test'
 
-import { entityState, setLight, waitForHa } from './support/ha'
+import { credentials, entityState, setLight, waitForHa } from './support/ha'
 import { signIn } from './support/signIn'
 
 const tile = (page: import('@playwright/test').Page, name: string) =>
   page.locator('[data-slot="entity-tile"]', { has: page.getByText(name, { exact: true }) })
 
 test.describe('dashboard', () => {
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page }, info) => {
+    if (info.title === 'shows all rooms and the 200 helpers within 3 seconds after the sign-in (SC-001)') return
     await setLight('light.kitchen_lights', true)
     await signIn(page)
   })
@@ -52,11 +53,11 @@ test.describe('dashboard', () => {
   })
 
   test('shows all rooms and the 200 helpers within 3 seconds after the sign-in (SC-001)', async ({ page }) => {
-    await expect(page.locator('[data-slot="entity-tile"]')).not.toHaveCount(0)
-    const started = Date.now()
-    await page.reload()
+    await setLight('light.kitchen_lights', true)
+    let started = 0
+    await signIn(page, credentials().viewer, () => { started = Date.now() })
     await expect.poll(() => page.locator('[data-slot="entity-tile"]').count(), { timeout: 3000 }).toBeGreaterThanOrEqual(200)
-    expect(Date.now() - started).toBeLessThan(3000 + 1000)
+    expect(Date.now() - started).toBeLessThan(3000)
   })
 
   test('has no sideways scroll on a narrow screen (SC-008)', async ({ page }, info) => {
@@ -70,7 +71,7 @@ test.describe('dashboard', () => {
     test.setTimeout(240_000)
     execFileSync('docker', ['stop', 'homeassistant'])
     try {
-      await expect(page.getByRole('alert')).toContainText('connection to Home Assistant is lost', { timeout: 30_000 })
+      await expect(page.getByRole('alert')).toContainText('Home Assistant connection is interrupted', { timeout: 30_000 })
       await expect(page.locator('[data-slot="entity-tile"][data-stale="true"]').first()).toBeVisible()
     } finally {
       execFileSync('docker', ['start', 'homeassistant'])

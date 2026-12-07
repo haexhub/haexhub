@@ -1,16 +1,18 @@
 {
   "signIn": {
     "button": "Mit Home Assistant anmelden",
-    "unreachable": "Home Assistant ist unter {url} nicht erreichbar."
+    "unreachable": "Home Assistant ist unter {url} nicht erreichbar.",
+    "secure-context-required": "Für eine sichere Anmeldung muss haexhub und Home Assistant über HTTPS geöffnet werden. localhost funktioniert auch über HTTP.",
+    "failed": "Die Anmeldung konnte nicht gestartet werden."
   },
   "dashboard": {
     "showAll": "Alle Entitäten anzeigen",
     "noRoom": "Ohne Raum",
-    "empty": "Home Assistant hat noch keine Räume und keine Entitäten.",
+    "empty": "Keine sichtbaren Entitäten.",
     "entityCount": "{count} Entitäten"
   },
   "connection": {
-    "lost": "Die Verbindung zu Home Assistant ist unterbrochen. Gezeigt wird der letzte bekannte Stand; die Verbindung wird neu aufgebaut.",
+    "lost": "Die Verbindung zu Home Assistant ist unterbrochen oder Daten werden noch aktualisiert. Gezeigt wird der letzte bekannte Stand.",
     "registryError": "Einige Daten von Home Assistant konnten nicht aktualisiert werden. Gezeigt werden die zuletzt bekannten Daten."
   },
   "action": {

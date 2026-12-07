@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { vi } from 'vitest'
 
 import { createHaApp } from '~/lib/ha/app'
 
@@ -118,6 +119,7 @@ describe('connection', () => {
     client.disconnect()
     client.setState('light.kitchen', 'off')
     client.setRegistries({ areas: [{ area_id: 'kitchen', name: 'Cooking' }, { area_id: 'living-room', name: 'Living room' }] })
+    expect(room(app, 'kitchen')!.entities.find((e) => e.entityId === 'light.kitchen')!.state).toBe('on')
     client.reconnect()
     await settle()
     expect(room(app, 'kitchen')!.name).toBe('Cooking')
@@ -139,5 +141,85 @@ describe('connection', () => {
     await settle()
     expect(app.home.registryError.value).toBe(false)
     expect(room(app, 'kitchen')!.name).toBe('Cooking')
+  })
+
+  it('becomes ready when registry lists that failed at startup are later delivered by update events', async () => {
+    const client = new FakeHaClient(homeScenario(), { storedTokens: true })
+    client.breakRegistries()
+    const app = createHaApp(client)
+    await app.start()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(app.home.ready.value).toBe(false)
+
+    client.repairRegistries()
+    client.emitRegistryChange('entity')
+    client.emitRegistryChange('area')
+    client.emitRegistryChange('device')
+    await settle()
+    expect(app.home.ready.value).toBe(true)
+  })
+
+  it('does not publish registry results from a request that finishes after sign-out', async () => {
+    const client = new FakeHaClient(homeScenario(), { storedTokens: true })
+    let finishAreaRequest!: (areas: Awaited<ReturnType<typeof client.fetchAreaRegistry>>) => void
+    client.fetchAreaRegistry = () => new Promise((resolve) => {
+      finishAreaRequest = resolve
+    })
+    const app = createHaApp(client)
+    await app.start()
+    await Promise.resolve()
+    await Promise.resolve()
+
+    await app.session.signOut()
+    finishAreaRequest([{ area_id: 'late', name: 'Late room' }])
+    await settle()
+    expect(app.home.rooms.value).toEqual([])
+    expect(app.home.ready.value).toBe(false)
+  })
+
+  it('keeps controls stale until both the replacement state snapshot and registries arrive after reconnect', async () => {
+    const client = new FakeHaClient(homeScenario(), { storedTokens: true })
+    const app = createHaApp(client)
+    await app.start()
+    await settle()
+    client.disconnect()
+
+    let finishAreaRequest!: (areas: Awaited<ReturnType<typeof client.fetchAreaRegistry>>) => void
+    client.fetchAreaRegistry = () => new Promise((resolve) => {
+      finishAreaRequest = resolve
+    })
+    client.setState('light.kitchen', 'off')
+    client.reconnect(false)
+    await Promise.resolve()
+    expect(app.connection.status.value).toBe('reconnecting')
+    expect(app.home.rooms.value.find((r) => r.id === 'kitchen')!.entities.find((e) => e.entityId === 'light.kitchen')!.state).toBe('on')
+
+    finishAreaRequest(homeScenario().areas)
+    await settle()
+    expect(app.connection.status.value).toBe('reconnecting')
+    client.reconnect()
+    await settle()
+    expect(app.connection.status.value).toBe('connected')
+    expect(app.home.rooms.value.find((r) => r.id === 'kitchen')!.entities.find((e) => e.entityId === 'light.kitchen')!.state).toBe('off')
+  })
+
+  it('retries an incomplete initial registry load without waiting for a registry event', async () => {
+    vi.useFakeTimers()
+    try {
+      const client = new FakeHaClient(homeScenario(), { storedTokens: true })
+      client.breakRegistries()
+      const app = createHaApp(client)
+      await app.start()
+      await Promise.resolve()
+      await Promise.resolve()
+      expect(app.home.ready.value).toBe(false)
+
+      client.repairRegistries()
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(app.home.ready.value).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
