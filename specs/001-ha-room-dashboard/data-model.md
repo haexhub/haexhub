@@ -34,7 +34,7 @@ These shapes are the input of the normaliser; their exact field names are verifi
 | Field | Type | Rule |
 | ----- | ---- | ---- |
 | `entityId` | string | Unique identity, e.g. `light.kitchen`. |
-| `name` | string | The registry display name, else `friendly_name`, else `entityId`. |
+| `name` | string | `friendly_name`, else the registry display name, else `entityId`. (HA's registry name is only the part after the device name, so `friendly_name` is the complete one; verified in Q3.) |
 | `domain` | string | The part of `entityId` before the dot. |
 | `state` | string | Exactly what HA reports. |
 | `status` | `available` \| `unavailable` \| `unknown` | `unavailable` and `unknown` from `state`; otherwise `available`. |

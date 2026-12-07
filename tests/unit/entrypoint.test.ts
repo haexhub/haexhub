@@ -15,24 +15,28 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'haexhub-entrypoint-'))
   // Stands in for the nginx image's own entrypoint and reports what it was started with.
   stub = join(dir, 'next.sh')
-  writeFileSync(stub, '#!/bin/sh\nprintf "%s\\n" "$HAEXHUB_CSP_CONNECT"\nprintf "%s\\n" "$@"\n')
+  writeFileSync(stub, '#!/bin/sh\nprintf "%s\\n" "$HAEXHUB_CSP_CONNECT"\nprintf "%s\\n" "$HAEXHUB_CSP_SCRIPT"\nprintf "%s\\n" "$@"\n')
   chmodSync(stub, 0o755)
 })
 
 afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
-function run(haUrl: string | undefined) {
+function run(haUrl: string | undefined, scriptHashes?: string) {
+  const hashesFile = join(dir, 'script-hashes.txt')
+  if (scriptHashes !== undefined) writeFileSync(hashesFile, scriptHashes)
   const env: Record<string, string> = {
     PATH: process.env.PATH ?? '',
     HAEXHUB_WEB_ROOT: dir,
     HAEXHUB_NEXT_ENTRYPOINT: stub,
+    HAEXHUB_SCRIPT_HASHES_FILE: hashesFile,
   }
   if (haUrl !== undefined) env.HAEXHUB_HA_URL = haUrl
   const result = spawnSync('sh', [entrypoint, 'nginx', '-g', 'daemon off;'], { env, encoding: 'utf8' })
-  const [connect, ...args] = result.stdout.split('\n')
+  const [connect, script, ...args] = result.stdout.split('\n')
   return {
     status: result.status,
     connect,
+    script,
     args: args.filter(Boolean),
     config: JSON.parse(readFileSync(join(dir, 'config.json'), 'utf8')) as { haUrl: string },
   }
@@ -68,6 +72,19 @@ describe('docker/entrypoint.sh', () => {
       expect(result.config, bad).toEqual({ haUrl: '' })
       expect(result.connect, bad).toBe(DEFAULT_CONNECT)
     }
+  })
+
+  it("allows the page's own files and the hashes the build recorded for its inline scripts", () => {
+    expect(run(undefined, "'sha256-aaa=' 'sha256-bbb='\n").script).toBe("'self' 'sha256-aaa=' 'sha256-bbb='")
+  })
+
+  it("allows only the page's own files when the build recorded no hashes", () => {
+    expect(run(undefined).script).toBe("'self'")
+    expect(run(undefined, '\n').script).toBe("'self'")
+  })
+
+  it('never lets a hashes file widen the policy beyond sha256 tokens', () => {
+    expect(run(undefined, "'sha256-aaa=' *; img-src *\n").script).toBe("'self' 'sha256-aaa='")
   })
 
   it('hands over to the next entrypoint with its arguments', () => {

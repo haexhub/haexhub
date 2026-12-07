@@ -10,7 +10,8 @@
     "entityCount": "{count} Entitäten"
   },
   "connection": {
-    "lost": "Die Verbindung zu Home Assistant ist unterbrochen. Gezeigt wird der letzte bekannte Stand; die Verbindung wird neu aufgebaut."
+    "lost": "Die Verbindung zu Home Assistant ist unterbrochen. Gezeigt wird der letzte bekannte Stand; die Verbindung wird neu aufgebaut.",
+    "registryError": "Einige Daten von Home Assistant konnten nicht aktualisiert werden. Gezeigt werden die zuletzt bekannten Daten."
   },
   "action": {
     "failed": "Home Assistant konnte die Aktion nicht ausführen: {reason}"

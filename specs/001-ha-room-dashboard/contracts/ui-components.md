@@ -43,7 +43,7 @@ The tile shows no control for a read-only entity, shows `ShadcnBadge` with the s
 
 ## `UiRoomCard`
 
-`components/ui/room-card/index.vue`: built from `ShadcnCard` and `ShadcnCollapsible`.
+`components/ui/room-card/index.vue`: built from `ShadcnCard` and `ShadcnCollapsible`; the whole header is the collapse control.
 
 | Prop / slot | Meaning |
 | ----------- | ------- |

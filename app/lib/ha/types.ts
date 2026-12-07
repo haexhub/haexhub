@@ -9,7 +9,7 @@ export type EntityStatus = 'available' | 'unavailable' | 'unknown'
 export interface Entity {
   /** Unique identity, e.g. `light.kitchen`. */
   entityId: string
-  /** The registry display name, else `friendly_name`, else `entityId`. */
+  /** `friendly_name`, else the registry display name, else `entityId`. */
   name: string
   /** The part of `entityId` before the dot. */
   domain: string
@@ -77,7 +77,7 @@ export interface RawEntityRegistryEntry {
   ec?: number | null
   /** Hidden flag. */
   hb?: boolean
-  /** Display name. */
+  /** Display name: only the part of the name that follows the device name, so `friendly_name` comes first. */
   en?: string | null
 }
 
