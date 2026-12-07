@@ -64,3 +64,16 @@ pnpm test:contract   # replayed HA message sequences against the HaClient fake
 pnpm test:e2e        # Playwright against the compose stack
 pnpm check:design    # the design check of haex-ui
 ```
+
+## Results of the end-to-end run
+
+Run on 2026-12-07 against `docker compose` with Home Assistant `2026.12.0-ls270`, Chromium 159, desktop (1280 px) and narrow (360 px) viewports: `pnpm test:e2e`, 4 delivery tests and the dashboard tests, all passed.
+
+| Scenario | Result |
+| -------- | ------ |
+| S1, SC-005 | `docker compose up -d` with the images present: the haexhub sign-in page answers after 0.6 s, Home Assistant after 9.7 s (a fresh volume takes longer for its own first start). The download of the images is not counted. Far inside the 5 minutes. |
+| S2, SC-001 | Rooms, "No room", hidden (`Bed Light`) and diagnostic (`Sun Next dawn`) entities as expected; "Show all entities" shows them and is off again after a reload. With 200 additional helpers all tiles are shown within 3 seconds of a reload with a signed-in session. |
+| S3, SC-002, SC-003 | A light switched in Home Assistant changes in haexhub within 2 seconds. A light operated in haexhub changes in Home Assistant, and haexhub shows the state Home Assistant confirms. Not covered by an end-to-end test: renaming an area (covered by the contract test `load-and-live`). |
+| S4, SC-007 | Stopping Home Assistant shows the warning alert and dims the tiles; after it answers again the alert is gone within 10 seconds. Not covered by an end-to-end test: revoking the refresh token (covered by the contract test `session`). |
+| S5, SC-006 | After `docker compose down` / `up`, and after replacing only the haexhub container (rebuilt, `--no-deps`), the Home Assistant areas are unchanged. `docker compose pull haexhub` does not apply while the image is built locally. |
+| SC-008 | No sideways scroll at 360 px. |
