@@ -155,7 +155,7 @@ description: "Task list for the room dashboard for Home Assistant"
 - [X] T053 [P] Write `README.md` at the repository root: what haexhub is, `docker compose up -d`, the first-run note (HA onboarding at port 8123 first, then sign in at port 8124), the variables, and how to develop (Nix dev shell, `pnpm dev`, `pnpm test`).
 - [X] T054 [P] Update `DESIGN.md` section 9 "Checks" to the real `pnpm check:design` result of T009 and section 4 to match the final component paths.
 - [X] T055 Run `pnpm check:design`, `pnpm test`, `pnpm test:contract`, `pnpm test:e2e` and `python3 .code-checks/check.py`; fix findings without adding an exception, and report what was run and what was unavailable.
-- [ ] T056 Run `/speckit-analyze` for cross-artifact consistency before the pull request.
+- [X] T056 Run `/speckit-analyze` for cross-artifact consistency before the pull request.
 - [ ] T057 Open the pull request from `001-ha-room-dashboard` to `main` (rebase-merge or merge commit with a Conventional Commits subject; no squash).
 
 ---
