@@ -1,0 +1,44 @@
+{
+  "name": "haexhub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "postinstall": "nuxt prepare",
+    "test": "vitest run",
+    "test:contract": "vitest run --project contract",
+    "test:e2e": "playwright test",
+    "check:design": "node node_modules/@haex-space/ui/scripts/check-design.js"
+  },
+  "dependencies": {
+    "@internationalized/date": "^3.12.4",
+    "@lucide/vue": "^1.88.0",
+    "@nuxtjs/i18n": "10.7.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vueuse/core": "^14.4.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "embla-carousel-vue": "^8.6.0",
+    "home-assistant-js-websocket": "9.9.0",
+    "nuxt": "4.7.1",
+    "reka-ui": "^2.12.0",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.4.0",
+    "vaul-vue": "^0.4.1",
+    "vue": "^3.5.47",
+    "vue-sonner": "^2.0.9"
+  },
+  "devDependencies": {
+    "@haex-space/ui": "github:haex-space/haextension#390d6bb5245c257c684b0e1418ca4128deb2b34b&path:/packages/haex-ui",
+    "@playwright/test": "^1.65.2",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -36,7 +36,7 @@ Sources are given with repository, full commit SHA and path (constitution: no lo
 
 | Needed | Existing | Where |
 |---|---|---|
-| Nuxt layer with theme, tokens and components | haex-ui (`@haex-space/ui`), included through `extends` with a pinned git reference (as haex-vault does in `nuxt.config.ts`, lines 34–35) | `haex-space/haextension` @ `390d6bb5245c257c684b0e1418ca4128deb2b34b`, `packages/haex-ui/nuxt.config.ts` |
+| Nuxt layer with theme, tokens and components | haex-ui (`@haex-space/ui`), installed as a dev dependency pinned to a git commit and included through `extends: ['@haex-space/ui']` | `haex-space/haextension` @ `390d6bb5245c257c684b0e1418ca4128deb2b34b`, `packages/haex-ui/nuxt.config.ts` |
 | Room card, switch, state badge, skeleton, toast, buttons | `ShadcnCard`, `ShadcnSwitch`, `ShadcnBadge`, `ShadcnSkeleton`, Toaster (sonner), `ShadcnButton`, `UiButton*` | same repo and SHA, `packages/haex-ui/components/shadcn/{card,switch,badge,skeleton,sonner,button}`, `components/ui/button` |
 | Colour, spacing and radius tokens, compact mode, design check | `assets/css/theme.css`, `plugins/ssr-width.ts`, `pnpm check:design` | same repo and SHA, `packages/haex-ui/assets/css/theme.css` |
 | HA service definition (image, config volume, `restart: unless-stopped`, timezone) | Compose file of the Ansible role (`lscr.io/linuxserver/homeassistant`, `homeAssistant_config` volume) | `haexhub/ansible` @ `b1fa9869075a8e2e938fe6bd0a5aabf6b9e2f41d`, `roles/homeassistant/files/docker-compose.yml` |

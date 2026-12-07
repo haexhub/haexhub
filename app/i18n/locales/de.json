@@ -1,0 +1,21 @@
+{
+  "signIn": {
+    "button": "Mit Home Assistant anmelden",
+    "unreachable": "Home Assistant ist unter {url} nicht erreichbar."
+  },
+  "dashboard": {
+    "showAll": "Alle Entitäten anzeigen",
+    "noRoom": "Ohne Raum",
+    "empty": "Home Assistant hat noch keine Räume und keine Entitäten.",
+    "entityCount": "{count} Entitäten"
+  },
+  "connection": {
+    "lost": "Die Verbindung zu Home Assistant ist unterbrochen. Gezeigt wird der letzte bekannte Stand; die Verbindung wird neu aufgebaut."
+  },
+  "action": {
+    "failed": "Home Assistant konnte die Aktion nicht ausführen: {reason}"
+  },
+  "header": {
+    "openHomeAssistant": "Home Assistant öffnen"
+  }
+}

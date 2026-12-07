@@ -1,0 +1,19 @@
+# haexhub delivery: Home Assistant and (from the haexhub service on) haexhub next to it.
+# Variables: TZ (time zone of Home Assistant, default UTC).
+services:
+  homeassistant:
+    # Pinned to a release tag that exists in the registry; raise it on purpose.
+    image: lscr.io/linuxserver/homeassistant:2026.12.0-ls270
+    container_name: homeassistant
+    # Host network: Home Assistant finds devices on the local network by broadcast.
+    network_mode: host
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=${TZ:-UTC}
+    volumes:
+      - homeassistant_config:/config
+    restart: unless-stopped
+
+volumes:
+  homeassistant_config:

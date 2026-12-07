@@ -1,0 +1,21 @@
+{
+  "signIn": {
+    "button": "Sign in with Home Assistant",
+    "unreachable": "Home Assistant cannot be reached at {url}."
+  },
+  "dashboard": {
+    "showAll": "Show all entities",
+    "noRoom": "No room",
+    "empty": "Home Assistant has no rooms and no entities yet.",
+    "entityCount": "{count} entities"
+  },
+  "connection": {
+    "lost": "The connection to Home Assistant is lost. Showing the last known state; trying to reconnect."
+  },
+  "action": {
+    "failed": "Home Assistant could not carry out the action: {reason}"
+  },
+  "header": {
+    "openHomeAssistant": "Open Home Assistant"
+  }
+}
