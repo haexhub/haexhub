@@ -36,7 +36,7 @@ Sources are given with repository, full commit SHA and path (constitution: no lo
 
 | Needed | Existing | Where |
 |---|---|---|
-| Nuxt layer with theme, tokens and components | haex-ui (`@haex-space/ui`), installed as a dev dependency pinned to a git commit and included through `extends: ['@haex-space/ui']` | `haex-space/haextension` @ `390d6bb5245c257c684b0e1418ca4128deb2b34b`, `packages/haex-ui/nuxt.config.ts` |
+| Nuxt layer with theme, tokens and components | haex-ui (`@haex-space/ui`), installed as a dev dependency pinned to a git commit and included through `extends: ['@haex-space/ui']` | `haex-space/haextension` @ `93f224e306332a6c9da42c98334a8e46f9e7a991`, `packages/haex-ui/nuxt.config.ts` |
 | Room card, switch, state badge, skeleton, toast, buttons | `ShadcnCard`, `ShadcnSwitch`, `ShadcnBadge`, `ShadcnSkeleton`, Toaster (sonner), `ShadcnButton`, `UiButton*` | same repo and SHA, `packages/haex-ui/components/shadcn/{card,switch,badge,skeleton,sonner,button}`, `components/ui/button` |
 | Colour, spacing and radius tokens, compact mode, design check | `assets/css/theme.css`, `plugins/ssr-width.ts`, `pnpm check:design` | same repo and SHA, `packages/haex-ui/assets/css/theme.css` |
 | HA service definition (image, config volume, `restart: unless-stopped`, timezone) | Compose file of the Ansible role (`lscr.io/linuxserver/homeassistant`, `homeAssistant_config` volume) | `haexhub/ansible` @ `b1fa9869075a8e2e938fe6bd0a5aabf6b9e2f41d`, `roles/homeassistant/files/docker-compose.yml` |
@@ -61,11 +61,11 @@ Sources are given with repository, full commit SHA and path (constitution: no lo
 **Notes for the tasks**
 - Order: collapsible and alert in haex-ui first (a new commit there, then a new pinned reference in haexhub), then the haexhub components that use them. While the haex-ui pull request is open, haexhub may pin a commit of its branch (it is on the remote); the merge commit replaces it before the haexhub pull request is merged.
 - The HA compose of the Ansible role uses `network_mode: host`, so the HA port is on the host; haexhub's port is separate and the browser reaches HA directly (research R6, R8).
-- haex-vault pins haex-ui at `b46f67d86ade1c9c3fbe639609e7f6b3d8dcec5b`; this plan pins `390d6bb5245c257c684b0e1418ca4128deb2b34b` and raises it when the new components land in haex-ui.
+- haex-vault pins haex-ui at `b46f67d86ade1c9c3fbe639609e7f6b3d8dcec5b`; this plan pins `93f224e306332a6c9da42c98334a8e46f9e7a991` and raises it when the new components land in haex-ui.
 
 ## UI Building Blocks
 
-Checked against `DESIGN.md` and haex-ui @ `390d6bb5245c257c684b0e1418ca4128deb2b34b` (`packages/haex-ui`). Decided with the operator: the presentation goes to haex-ui; the HA client and the data stay in haexhub.
+Checked against `DESIGN.md` and haex-ui @ `93f224e306332a6c9da42c98334a8e46f9e7a991` (`packages/haex-ui`). Decided with the operator: the presentation goes to haex-ui; the HA client and the data stay in haexhub.
 
 **Reused as it is**
 

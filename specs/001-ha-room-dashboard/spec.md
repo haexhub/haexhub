@@ -151,7 +151,7 @@ I start a single Docker setup on my computer or server, and afterwards HA runs w
 - **Target users**: Private individuals who run HA in their own home network. There are one or a few users per home, no multi-tenancy.
 - **Constraints from the brief** (deliberate decisions by the client, not open questions):
   - HA stays unchanged as the backend and runs in a Docker container.
-  - haexhub is a new frontend, built with Nuxt/Vue on the Nuxt layer `@haex-space/ui` (haex-ui). Source: repository `https://github.com/haex-space/haextension`, commit `390d6bb5245c257c684b0e1418ca4128deb2b34b`, path `packages/haex-ui`.
+  - haexhub is a new frontend, built with Nuxt/Vue on the Nuxt layer `@haex-space/ui` (haex-ui). Source: repository `https://github.com/haex-space/haextension`, commit `93f224e306332a6c9da42c98334a8e46f9e7a991`, path `packages/haex-ui`.
   - For now haexhub talks directly to the existing WebSocket and REST interface of HA. A backend of our own as a replacement is explicitly not part of this spec.
   - A haex-vault app is a separate interface with a spec of its own. It shares only haex-ui with haexhub. It is out of scope here.
 - **Sign-in**: haexhub uses the sign-in of HA and keeps no credentials beyond what the running session needs. How the sign-in works technically is decided only in the plan.
