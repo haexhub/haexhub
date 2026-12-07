@@ -1,5 +1,9 @@
-# haexhub delivery: Home Assistant and (from the haexhub service on) haexhub next to it.
-# Variables: TZ (time zone of Home Assistant, default UTC).
+# haexhub delivery: Home Assistant and haexhub next to it (specs/001-ha-room-dashboard/contracts/delivery.md).
+# Variables, all optional:
+#   TZ              time zone of Home Assistant (default UTC)
+#   HAEXHUB_PORT    port of haexhub on the host (default 8124)
+#   HAEXHUB_HA_URL  address of Home Assistant as the browser reaches it, e.g. http://homeassistant.local:8123;
+#                   empty means the host name of the haexhub page with port 8123
 services:
   homeassistant:
     # Pinned to a release tag that exists in the registry; raise it on purpose.
@@ -13,6 +17,17 @@ services:
       - TZ=${TZ:-UTC}
     volumes:
       - homeassistant_config:/config
+    restart: unless-stopped
+
+  haexhub:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: haexhub
+    ports:
+      - "${HAEXHUB_PORT:-8124}:8080"
+    environment:
+      - HAEXHUB_HA_URL=${HAEXHUB_HA_URL:-}
     restart: unless-stopped
 
 volumes:
