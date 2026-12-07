@@ -10,7 +10,7 @@
     knows it was decided and not forgotten.
 -->
 
-**Extends**: `DESIGN.md` of `@haex-space/ui` (haex-ui). Repository `https://github.com/haex-space/haextension`, commit `390d6bb5245c257c684b0e1418ca4128deb2b34b`, path `packages/haex-ui/DESIGN.md`.
+**Extends**: `DESIGN.md` of `@haex-space/ui` (haex-ui). Repository `https://github.com/haex-space/haextension`, commit `c8c0b57f92bff05b6fdb57e467529dc126fdcb5a`, path `packages/haex-ui/DESIGN.md`.
 
 This document holds only what haexhub adds or does differently. Colour roles, typography, the spacing and radius steps,
 depth, the compact mode below the `md` breakpoint and the rules for a missing building block are those of haex-ui and
@@ -64,10 +64,10 @@ and the data stay in haexhub.
 | `ShadcnSkeleton` | Loading the first snapshot | default | Shown in place of room cards until the first complete state arrives. | `components/shadcn/skeleton/Skeleton.vue` |
 | `ShadcnSonner` (Toaster) | The error of an action (section 6) | default | One toast per failed action, with the reason from Home Assistant. | `components/shadcn/sonner/Toaster.vue` |
 | `ShadcnButton` | Every action that is not a switch (retry, expand all) | default, secondary, outline, ghost | Rules of haex-ui; one main action per view. | `components/shadcn/button/Button.vue` |
-| `UiEntityTile` | One entity: name, state, and the control if it is operable | operable, read-only, unavailable | Operable: the whole tile toggles and shows `primary` when on. Read-only: no control. Unavailable or unknown: muted, control disabled. Any kind not yet known renders as read-only name plus state (spec FR-011). | `components/ui/entity-tile/index.vue` of `@haex-space/ui` (new) |
-| `UiRoomCard` | One room (or the derived "No room" section) with its tiles | room, no-room | Collapsible, expanded by default. The header shows the entity count. A room without entities is not shown. | `components/ui/room-card/index.vue` of `@haex-space/ui` (new) |
-| `ShadcnAlert` | The loss of the connection to Home Assistant | default, `warning` | Non-modal, stays until the cause is gone; the connection banner is this alert in the `warning` variant, not a component of its own. Section 6. | `components/shadcn/alert/index.vue` of `@haex-space/ui` (new) |
-| `ShadcnCollapsible` | Collapsing and expanding the content of a `UiRoomCard` | default | Keyboard operable; expanded by default in `UiRoomCard`. | `components/shadcn/collapsible/` of `@haex-space/ui` (new) |
+| `UiEntityTile` | One entity: name, state, and the control if it is operable | operable, read-only, unavailable | Operable: the whole tile toggles and shows `primary` when on. Read-only: no control. Unavailable or unknown: muted, control disabled. Any kind not yet known renders as read-only name plus state (spec FR-011). | `components/ui/entity-tile/index.vue` of `@haex-space/ui` |
+| `UiRoomCard` | One room (or the derived "No room" section) with its tiles | room, no-room | Collapsible, expanded by default. The header shows the entity count. A room without entities is not shown. | `components/ui/room-card/index.vue` of `@haex-space/ui` |
+| `ShadcnAlert` | The loss of the connection to Home Assistant | default, `warning` | Non-modal, stays until the cause is gone; the connection banner is this alert in the `warning` variant, not a component of its own. Section 6. | `components/shadcn/alert/index.vue` of `@haex-space/ui` |
+| `ShadcnCollapsible` | Collapsing and expanding the content of a `UiRoomCard` | default | Keyboard operable; expanded by default in `UiRoomCard`. | `components/shadcn/collapsible/` of `@haex-space/ui` |
 
 Raw elements that must not appear outside the shared components: `<button>`, `<input>`, `<select>`, `<textarea>`,
 because the haex-ui components above and in its `DESIGN.md` exist.
